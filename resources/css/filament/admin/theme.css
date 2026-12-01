@@ -61,12 +61,20 @@
 .fi-sidebar-header {
     background-color: #ffffff;
     border-bottom: 1px solid #e7e9e4;
-    @apply dark:border-white/10 dark:bg-gray-900/95;
+    @apply px-4 dark:border-white/10 dark:bg-gray-900/95;
 }
 
 .fi-sidebar-header .fi-logo {
     color: #0d631b;
+    display: flex;
+    align-items: center;
+    height: auto !important;
+    min-height: 2.75rem;
     @apply font-bold tracking-tight dark:text-primary-400;
+}
+
+.dark .fi-sidebar-header img.fi-logo {
+    @apply rounded-lg bg-white px-2 py-0.5;
 }
 
 .fi-sidebar-group-label {

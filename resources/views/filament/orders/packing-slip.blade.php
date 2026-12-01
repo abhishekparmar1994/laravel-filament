@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Packing Slip {{ $order->order_number }} — {{ $siteName }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/brand/admin-favicon.png') }}">
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; color: #18231a; margin: 0; padding: 24px; background: #f8faf5; }
         .sheet { max-width: 680px; margin: 0 auto; background: #fff; border: 2px dashed #9cb398; border-radius: 12px; padding: 24px; }
@@ -26,6 +27,7 @@
         </div>
         <div class="row">
             <div>
+                <img src="{{ asset('images/brand/admin-wordmark.png') }}" alt="{{ $siteName }}" style="height:36px;width:auto;margin-bottom:6px;display:block;">
                 <div class="muted" style="font-weight:700;text-transform:uppercase;">Packhouse Crate Slip</div>
                 <h1 style="margin:2px 0;color:#1f6b2e;">{{ $order->order_number }}</h1>
                 <div class="muted">Slot: {{ $order->delivery_slot }} • {{ $order->delivery_date?->format('d M Y') }}</div>

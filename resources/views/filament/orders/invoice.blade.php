@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice {{ $order->order_number }} — {{ $siteName }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/brand/admin-favicon.png') }}">
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; color: #18231a; margin: 0; padding: 24px; background: #f8faf5; }
         .sheet { max-width: 780px; margin: 0 auto; background: #fff; border: 1px solid #d5e0d2; border-radius: 12px; padding: 28px; }
@@ -29,8 +30,8 @@
         </div>
         <div class="row">
             <div>
-                <h1 style="margin:0;color:#1f6b2e;">{{ $siteName }}</h1>
-                <div class="muted">Fresh Vegetable & Produce Delivery</div>
+                <img src="{{ asset('images/brand/admin-wordmark.png') }}" alt="{{ $siteName }}" style="height:44px;width:auto;margin-bottom:6px;display:block;">
+                <div class="muted">Fresh Vegetable &amp; Produce Delivery</div>
                 @if ($supportPhone !== '')
                     <div class="muted">Support: {{ $supportPhone }}</div>
                 @endif

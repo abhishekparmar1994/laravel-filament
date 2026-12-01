@@ -34,15 +34,16 @@
 
                 {{-- Top Brand Lockup --}}
                 <div class="relative z-10 flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#a3f69c] backdrop-blur-sm">
-                        <svg width="20" height="20" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                        </svg>
-                    </div>
+                    <img
+                        src="{{ asset('images/brand/admin-favicon.png') }}"
+                        alt="{{ $siteName }}"
+                        width="44"
+                        height="44"
+                        class="h-11 w-11 shrink-0 rounded-xl bg-white/95 object-contain p-0.5 shadow-md"
+                    />
                     <div>
                         <span class="block text-base font-bold tracking-tight text-white">{{ $siteName }}</span>
-                        <span class="block text-xs text-emerald-200/80">{{ __('Admin Console') }}</span>
+                        <span class="block text-xs text-emerald-200/80">{{ __('Administration & Dispatch') }}</span>
                     </div>
                 </div>
 
@@ -90,14 +91,8 @@
             <div class="flex flex-col justify-between px-4 py-6 sm:px-8 md:col-span-7 lg:px-12">
                 {{-- Top Action Strip --}}
                 <div class="flex items-center justify-between gap-4">
-                    <div class="flex items-center gap-2.5 md:hidden">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d631b] to-[#2e7d32] text-white">
-                            <svg width="18" height="18" class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                            </svg>
-                        </div>
-                        <span class="text-sm font-bold text-[#191c1a] dark:text-white">{{ $siteName }}</span>
+                    <div class="flex items-center md:hidden">
+                        @include('filament.components.brand-wordmark', ['size' => 'sm'])
                     </div>
                     <div class="ml-auto flex items-center gap-3">
                         @include('filament.components.locale-switcher')
@@ -111,6 +106,9 @@
                 {{-- Centered Auth Card --}}
                 <main id="fi-main-content" tabindex="-1" class="fi-simple-main my-auto w-full py-8">
                     <div class="balaji-auth-card mx-auto w-full max-w-md rounded-2xl border border-[#e7e9e4] bg-white p-7 shadow-sm dark:border-white/10 dark:bg-gray-900 sm:p-9">
+                        <div class="mb-5 hidden border-b border-[#f2f4ef] pb-4 dark:border-white/10 md:block">
+                            @include('filament.components.brand-wordmark', ['size' => 'md'])
+                        </div>
                         {{ $slot }}
                     </div>
                 </main>
