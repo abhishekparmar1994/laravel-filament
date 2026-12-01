@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\InvalidatesBoilerplateCaches;
 use App\Models\Concerns\LogsModelActivity;
+use App\Support\MediaUrl;
 use App\Support\PermissionCache;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -127,6 +128,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function getFilamentAvatarUrl(): ?string
     {
-        return $this->avatar_url;
+        return MediaUrl::resolve($this->avatar_url);
     }
 }

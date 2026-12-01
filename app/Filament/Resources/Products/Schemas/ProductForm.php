@@ -74,7 +74,7 @@ class ProductForm
                             ->disk('public')
                             ->directory('products')
                             ->image()
-                            ->imageEditor()
+                            ->openable()
                             ->maxSize(2048)
                             ->columnSpanFull(),
                     ]),
@@ -120,7 +120,7 @@ class ProductForm
                         Repeater::make('weightOptions')
                             ->label(__('Weight Options'))
                             ->relationship()
-                            ->columns(5)
+                            ->columns(4)
                             ->defaultItems(0)
                             ->schema([
                                 TextInput::make('weight_label')
@@ -138,9 +138,6 @@ class ProductForm
                                     ->numeric()
                                     ->prefix('₹')
                                     ->required(),
-                                Toggle::make('is_custom_price')
-                                    ->label(__('Custom Price'))
-                                    ->default(false),
                                 Toggle::make('is_enabled')
                                     ->label(__('Enabled'))
                                     ->default(true),

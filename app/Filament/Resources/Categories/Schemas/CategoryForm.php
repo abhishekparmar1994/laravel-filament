@@ -43,7 +43,7 @@ class CategoryForm
                             ->disk('public')
                             ->directory('categories')
                             ->image()
-                            ->imageEditor()
+                            ->openable()
                             ->maxSize(2048)
                             ->columnSpanFull(),
                         TextInput::make('sort_order')

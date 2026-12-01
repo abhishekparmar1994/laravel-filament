@@ -5,26 +5,42 @@
 @source '../../../../resources/views/vendor/filament-panels/**/*';
 
 /* ==========================================================================
-   Balaji Enterprise Stitch Design System + Preset Layout Rules
+   Global Brand Wordmark & Auth Shell Rules (All Themes)
    ========================================================================== */
 
-.fi-body {
+.fi-sidebar-header .fi-logo {
+    display: flex;
+    align-items: center;
+    height: auto !important;
+    min-height: 2.75rem;
+    @apply font-bold tracking-tight;
+}
+
+.dark .fi-sidebar-header img.fi-logo {
+    @apply rounded-lg bg-white px-2 py-0.5;
+}
+
+/* ==========================================================================
+   Balaji Enterprise Stitch Design System (Scoped to data-theme='balaji')
+   ========================================================================== */
+
+:root[data-theme='balaji'] .fi-body {
     background-color: #f8faf5;
     color: #191c1a;
 }
 
-.dark .fi-body {
+:root[data-theme='balaji'].dark .fi-body {
     background-color: #0b110c;
 }
 
-.fi-simple-layout {
+:root[data-theme='balaji'] .fi-simple-layout {
     background:
         radial-gradient(circle at 18% 15%, rgba(46, 125, 50, 0.10), transparent 45%),
         radial-gradient(circle at 82% 85%, rgba(136, 217, 130, 0.14), transparent 45%),
         #f8faf5;
 }
 
-.dark .fi-simple-layout {
+:root[data-theme='balaji'].dark .fi-simple-layout {
     background:
         radial-gradient(circle at 18% 15%, rgba(46, 125, 50, 0.18), transparent 42%),
         radial-gradient(circle at 82% 85%, rgba(136, 217, 130, 0.12), transparent 45%),
@@ -32,102 +48,132 @@
 }
 
 /* Floating daylight topbar matching Stitch (#ffffff/90, #e7e9e4 hairline, 8px ambient shadow) */
-.fi-topbar {
+:root[data-theme='balaji'] .fi-topbar {
     background-color: rgba(255, 255, 255, 0.90);
     border-bottom: 1px solid #e7e9e4;
     box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
-    @apply ring-0 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/90 dark:shadow-none;
+    @apply ring-0 backdrop-blur-xl;
 }
 
-.fi-topbar .fi-global-search-field .fi-input-wrp {
+:root[data-theme='balaji'].dark .fi-topbar {
+    @apply border-white/10 bg-gray-900/90 shadow-none;
+}
+
+:root[data-theme='balaji'] .fi-topbar .fi-global-search-field .fi-input-wrp {
     background-color: #f2f4ef;
-    @apply ring-1 ring-transparent dark:bg-white/5;
+    @apply ring-1 ring-transparent;
 }
 
-.fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+:root[data-theme='balaji'].dark .fi-topbar .fi-global-search-field .fi-input-wrp {
+    @apply bg-white/5;
+}
+
+:root[data-theme='balaji'] .fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
     background-color: #ffffff;
     box-shadow: 0 0 0 2px #0d631b;
-    @apply ring-0 dark:bg-gray-900;
+    @apply ring-0;
+}
+
+:root[data-theme='balaji'].dark .fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+    @apply bg-gray-900;
 }
 
 /* Clean white left navigation rail & header matching Stitch */
-.fi-sidebar {
+:root[data-theme='balaji'] .fi-sidebar {
     background-color: #ffffff;
     border-inline-end: 1px solid #e7e9e4;
     box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
-    @apply dark:border-white/10 dark:bg-gray-900/95 dark:shadow-none;
 }
 
-.fi-sidebar-header {
+:root[data-theme='balaji'].dark .fi-sidebar {
+    @apply border-white/10 bg-gray-900/95 shadow-none;
+}
+
+:root[data-theme='balaji'] .fi-sidebar-header {
     background-color: #ffffff;
     border-bottom: 1px solid #e7e9e4;
-    @apply px-4 dark:border-white/10 dark:bg-gray-900/95;
+    @apply px-4;
 }
 
-.fi-sidebar-header .fi-logo {
+:root[data-theme='balaji'].dark .fi-sidebar-header {
+    @apply border-white/10 bg-gray-900/95;
+}
+
+:root[data-theme='balaji'] .fi-sidebar-header .fi-logo {
     color: #0d631b;
-    display: flex;
-    align-items: center;
-    height: auto !important;
-    min-height: 2.75rem;
-    @apply font-bold tracking-tight dark:text-primary-400;
 }
 
-.dark .fi-sidebar-header img.fi-logo {
-    @apply rounded-lg bg-white px-2 py-0.5;
+:root[data-theme='balaji'].dark .fi-sidebar-header .fi-logo {
+    @apply text-primary-400;
 }
 
-.fi-sidebar-group-label {
+:root[data-theme='balaji'] .fi-sidebar-group-label {
     color: #707a6c;
-    @apply text-[11px] font-semibold tracking-wider uppercase dark:text-gray-400;
+    @apply text-[11px] font-semibold tracking-wider uppercase;
 }
 
-.fi-sidebar-item-btn,
-.fi-sidebar-database-notifications-btn {
+:root[data-theme='balaji'].dark .fi-sidebar-group-label {
+    @apply text-gray-400;
+}
+
+:root[data-theme='balaji'] .fi-sidebar-item-btn,
+:root[data-theme='balaji'] .fi-sidebar-database-notifications-btn {
     color: #40493d;
-    @apply rounded-lg px-3 py-2 transition-all duration-150 hover:bg-[#f2f4ef] hover:text-[#191c1a] dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white;
+    @apply rounded-lg px-3 py-2 transition-all duration-150 hover:bg-[#f2f4ef] hover:text-[#191c1a];
 }
 
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+:root[data-theme='balaji'].dark .fi-sidebar-item-btn,
+:root[data-theme='balaji'].dark .fi-sidebar-database-notifications-btn {
+    @apply text-gray-300 hover:bg-white/5 hover:text-white;
+}
+
+:root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     background-color: #2e7d32;
     color: #ffffff;
     box-shadow: 0 1px 3px rgba(13, 99, 27, 0.22);
 }
 
-.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+:root[data-theme='balaji'].dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     @apply bg-primary-600 text-white ring-1 ring-primary-400/20;
 }
 
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+:root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+:root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
     color: #ffffff;
     @apply font-semibold;
 }
 
 /* Primary Buttons matching Stitch (#2e7d32 solid, #0d631b hover, #ffffff text) */
-.fi-btn.fi-color-primary:not(.fi-outlined) {
+:root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined) {
     background-color: #2e7d32;
     color: #ffffff;
     box-shadow: 0 1px 2px rgba(13, 99, 27, 0.20);
 }
 
-.fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]) {
+:root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]) {
     background-color: #0d631b;
     color: #ffffff;
 }
 
-.fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon {
+:root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon {
     color: #ffffff;
 }
 
 /* Level 1 cards, charts, tables (12px radius, #FFFFFF surface, hairline #E2E8F0 border) */
-.fi-section:not(.fi-section-not-contained):not(.fi-aside),
-.fi-ta-ctn,
-.fi-wi-stats-overview-stat,
-.fi-wi-chart {
+:root[data-theme='balaji'] .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+:root[data-theme='balaji'] .fi-ta-ctn,
+:root[data-theme='balaji'] .fi-wi-stats-overview-stat,
+:root[data-theme='balaji'] .fi-wi-chart {
     border-radius: 12px;
     box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
-    @apply bg-white ring-1 ring-slate-200/90 dark:bg-gray-900 dark:ring-white/10 dark:shadow-none;
+    @apply bg-white ring-1 ring-slate-200/90;
+}
+
+:root[data-theme='balaji'].dark .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+:root[data-theme='balaji'].dark .fi-ta-ctn,
+:root[data-theme='balaji'].dark .fi-wi-stats-overview-stat,
+:root[data-theme='balaji'].dark .fi-wi-chart {
+    @apply bg-gray-900 ring-white/10 shadow-none;
 }
 
 .fi-wi-stats-overview-stat {
@@ -193,36 +239,52 @@
 }
 
 /* Interactive controls (8px radius, soft harvest-green focus glow) */
-.fi-input-wrp {
-    @apply rounded-lg bg-white shadow-2xs ring-1 ring-slate-300 transition duration-150 dark:bg-white/5 dark:ring-white/15;
+:root[data-theme='balaji'] .fi-input-wrp {
+    @apply rounded-lg bg-white shadow-2xs ring-1 ring-slate-300 transition duration-150;
 }
 
-.fi-input-wrp:focus-within {
+:root[data-theme='balaji'].dark .fi-input-wrp {
+    @apply bg-white/5 ring-white/15;
+}
+
+:root[data-theme='balaji'] .fi-input-wrp:focus-within {
     box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
     @apply ring-2 ring-primary-600;
 }
 
-.fi-btn {
+:root[data-theme='balaji'] .fi-btn {
     @apply rounded-lg font-semibold transition duration-150 active:scale-[0.98];
 }
 
-.fi-badge {
+:root[data-theme='balaji'] .fi-badge {
     @apply rounded-full;
 }
 
 /* Sticky data table header on #F8FAF5 canvas & mint row hover */
-.fi-ta-header-toolbar {
+:root[data-theme='balaji'] .fi-ta-header-toolbar {
     background-color: #f8faf5;
-    @apply border-b border-slate-200/90 dark:bg-white/2 dark:border-white/10;
+    @apply border-b border-slate-200/90;
 }
 
-.fi-ta-header-cell {
-    background-color: #f8faf5;
-    @apply text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-gray-900 dark:text-gray-400;
+:root[data-theme='balaji'].dark .fi-ta-header-toolbar {
+    @apply bg-white/2 border-white/10;
 }
 
-.fi-ta-row {
-    @apply transition-colors duration-100 hover:bg-[#f2fbf2]/70 dark:hover:bg-white/5;
+:root[data-theme='balaji'] .fi-ta-header-cell {
+    background-color: #f8faf5;
+    @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+}
+
+:root[data-theme='balaji'].dark .fi-ta-header-cell {
+    @apply bg-gray-900 text-gray-400;
+}
+
+:root[data-theme='balaji'] .fi-ta-row {
+    @apply transition-colors duration-100 hover:bg-[#f2fbf2]/70;
+}
+
+:root[data-theme='balaji'].dark .fi-ta-row {
+    @apply hover:bg-white/5;
 }
 
 /* Clean card-style notification items inside the normal right-docked panel */

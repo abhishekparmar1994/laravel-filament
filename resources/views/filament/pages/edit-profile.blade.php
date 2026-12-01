@@ -5,18 +5,34 @@
 
     $summary = $this->getProfileSummary();
     $user = $summary['user'];
+    $avatarUrl = $user?->getFilamentAvatarUrl();
     $mfaCount = $summary['mfaEnabledCount'];
 @endphp
 
 <x-filament-panels::page>
     <div class="space-y-6">
         {{-- Profile Identity Overview Card --}}
-        <div class="rounded-xl border border-[#e7e9e4] bg-white p-6 shadow-xs dark:border-white/10 dark:bg-gray-900">
+        <div x-data="{ showAvatarModal: false }" class="rounded-xl border border-[#e7e9e4] bg-white p-6 shadow-xs dark:border-white/10 dark:bg-gray-900">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-4">
-                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0d631b] to-[#2e7d32] text-xl font-bold text-white shadow-sm">
-                        {{ $summary['initials'] }}
-                    </div>
+                    @if ($avatarUrl)
+                        <button
+                            type="button"
+                            x-on:click="showAvatarModal = true"
+                            class="group relative shrink-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            title="{{ __('Profile Photo') }}"
+                        >
+                            <img
+                                src="{{ $avatarUrl }}"
+                                alt="{{ $user?->name }}"
+                                class="h-16 w-16 rounded-2xl object-cover ring-2 ring-[#2e7d32]/25 shadow-sm transition group-hover:opacity-90"
+                            />
+                        </button>
+                    @else
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0d631b] to-[#2e7d32] text-xl font-bold text-white shadow-sm">
+                            {{ $summary['initials'] }}
+                        </div>
+                    @endif
                     <div class="min-w-0 space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="truncate text-lg font-bold text-[#191c1a] dark:text-white">
@@ -54,6 +70,32 @@
                     </div>
                 </div>
             </div>
+
+            @if ($avatarUrl)
+                {{-- Read-only image preview popup (no edit/crop tools) --}}
+                <div
+                    x-show="showAvatarModal"
+                    x-cloak
+                    x-on:keydown.escape.window="showAvatarModal = false"
+                    x-on:click.self="showAvatarModal = false"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/70 p-4 backdrop-blur-xs"
+                >
+                    <div class="relative max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-2xl dark:border-white/10 dark:bg-gray-900">
+                        <button
+                            type="button"
+                            x-on:click="showAvatarModal = false"
+                            class="absolute right-4 top-4 rounded-full bg-gray-900/75 px-2.5 py-1 text-xs font-semibold text-white hover:bg-gray-900"
+                        >
+                            ×
+                        </button>
+                        <img
+                            src="{{ $avatarUrl }}"
+                            alt="{{ $user?->name }}"
+                            class="max-h-[75vh] w-full rounded-xl object-contain"
+                        />
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- 2-Column Main Profile Workspace --}}

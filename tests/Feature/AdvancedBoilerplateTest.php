@@ -256,14 +256,17 @@ class AdvancedBoilerplateTest extends TestCase
     public function test_profile_page_renders_inside_admin_panel_with_rebuilt_layout(): void
     {
         $admin = $this->createSuperAdmin();
+        $admin->forceFill(['avatar_url' => 'avatars/sample-admin.png'])->save();
         $this->actingAs($admin);
 
         $this->assertFalse(Filament::getPanel('admin')->isProfilePageSimple());
+        $this->assertStringContainsString('/storage/avatars/sample-admin.png', (string) $admin->getFilamentAvatarUrl());
 
         $this->get('/admin/profile')
             ->assertOk()
             ->assertSee('fi-sidebar')
             ->assertSee('My Profile')
+            ->assertSee('Profile Photo')
             ->assertSee('Personal Information')
             ->assertSee('Security &amp; Password', false)
             ->assertSee('Account Details')

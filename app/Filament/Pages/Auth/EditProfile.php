@@ -9,12 +9,10 @@ use App\Models\User;
 use Filament\Auth\MultiFactor\Contracts\MultiFactorAuthenticationProvider;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
-// use Illuminate\Support\Arr;
-
-// use Illuminate\Support\Arr;
 
 class EditProfile extends BaseEditProfile
 {
@@ -47,6 +45,15 @@ class EditProfile extends BaseEditProfile
                     ->description(__('Update your display name and sign-in email address.'))
                     ->columns(2)
                     ->schema([
+                        FileUpload::make('avatar_url')
+                            ->label(__('Profile Photo'))
+                            ->disk('public')
+                            ->directory('avatars')
+                            ->image()
+                            ->avatar()
+                            ->openable()
+                            ->maxSize(2048)
+                            ->columnSpanFull(),
                         $this->getNameFormComponent(),
                         $this->getEmailFormComponent(),
                     ]),
