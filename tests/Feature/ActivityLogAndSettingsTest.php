@@ -58,28 +58,28 @@ class ActivityLogAndSettingsTest extends TestCase
         ]);
     }
 
-    public function test_activity_log_page_is_accessible_to_super_admin_and_blocked_for_viewer(): void
+    public function test_activity_log_page_is_accessible_to_super_admin_and_blocked_for_non_admin_role(): void
     {
         $admin = $this->createSuperAdmin();
-        $viewerRole = Role::where('slug', 'viewer')->firstOrFail();
-        $viewer = User::factory()->create();
-        $viewer->roles()->attach($viewerRole);
+        $customerRole = Role::where('slug', 'customer')->firstOrFail();
+        $customerUser = User::factory()->create();
+        $customerUser->roles()->attach($customerRole);
 
         $this->actingAs($admin);
         Livewire::test(ListActivityLogs::class)->assertOk();
 
-        $this->actingAs($viewer);
+        $this->actingAs($customerUser);
         Livewire::test(ListActivityLogs::class)->assertForbidden();
     }
 
     public function test_settings_page_saves_values_and_enforces_permission(): void
     {
         $admin = $this->createSuperAdmin();
-        $viewerRole = Role::where('slug', 'viewer')->firstOrFail();
-        $viewer = User::factory()->create();
-        $viewer->roles()->attach($viewerRole);
+        $customerRole = Role::where('slug', 'customer')->firstOrFail();
+        $customerUser = User::factory()->create();
+        $customerUser->roles()->attach($customerRole);
 
-        $this->actingAs($viewer);
+        $this->actingAs($customerUser);
         Livewire::test(ManageSettings::class)->assertForbidden();
 
         $this->actingAs($admin);

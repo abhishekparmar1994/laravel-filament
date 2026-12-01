@@ -8,11 +8,13 @@ use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Filament\Resources\Roles\Schemas\RoleForm;
 use App\Filament\Resources\Roles\Tables\RolesTable;
 use App\Models\Role;
+use App\Support\RoleHierarchy;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class RoleResource extends Resource
@@ -29,6 +31,11 @@ class RoleResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return RoleForm::configure($schema);
@@ -37,6 +44,23 @@ class RoleResource extends Resource
     public static function table(Table $table): Table
     {
         return RolesTable::configure($table);
+    }
+
+    /**
+     * Scope visible roles strictly by the authenticated parent role hierarchy.
+     *
+     * @return Builder<Role>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $visible = RoleHierarchy::visibleRoleSlugsFor(auth()->user());
+
+        if ($visible === null) {
+            return $query;
+        }
+
+        return $query->whereIn('slug', $visible);
     }
 
     /**

@@ -24,7 +24,7 @@ class DatabaseNotificationsTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         $superAdminRole = Role::where('slug', 'super-admin')->firstOrFail();
-        $viewerRole = Role::where('slug', 'viewer')->firstOrFail();
+        $customerRole = Role::where('slug', 'customer')->firstOrFail();
 
         $activeAdmin = User::factory()->create();
         $activeAdmin->roles()->attach($superAdminRole);
@@ -32,14 +32,14 @@ class DatabaseNotificationsTest extends TestCase
         $inactiveAdmin = User::factory()->inactive()->create();
         $inactiveAdmin->roles()->attach($superAdminRole);
 
-        $viewer = User::factory()->create();
-        $viewer->roles()->attach($viewerRole);
+        $customerUser = User::factory()->create();
+        $customerUser->roles()->attach($customerRole);
 
         SystemNotifier::notifyAdmins('System Alert', 'Important notice.', 'warning');
 
         $this->assertSame(1, $activeAdmin->notifications()->count());
         $this->assertSame(0, $inactiveAdmin->notifications()->count());
-        $this->assertSame(0, $viewer->notifications()->count());
+        $this->assertSame(0, $customerUser->notifications()->count());
     }
 
     public function test_creating_user_sends_welcome_and_admin_database_notifications(): void

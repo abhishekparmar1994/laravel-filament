@@ -6,6 +6,7 @@ use App\Filament\Pages\ManageAppearance;
 use App\Http\Middleware\ApplyUserLocale;
 use App\Http\Middleware\ApplyUserTheme;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\VerifyAdminJwtCookie;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\ThemeManager;
@@ -41,9 +42,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->brandName(fn (): string => (string) Setting::getValue('site_name', config('app.name')))
+            ->brandName(fn (): string => (string) Setting::getValue('site_name', 'Balaji Enterprise'))
             ->spa(hasPrefetching: true)
-            ->font('Plus Jakarta Sans')
+            ->font('Inter')
             ->serifFont('Lora')
             ->login()
             ->profile()
@@ -61,6 +62,7 @@ class AdminPanelProvider extends PanelProvider
                 Action::make('appearance')
                     ->label('Theme & Appearance')
                     ->icon(Heroicon::OutlinedPaintBrush)
+                    ->visible(fn (): bool => ManageAppearance::canAccess())
                     ->url(fn (): string => ManageAppearance::getUrl()),
             ])
             ->renderHook(
@@ -96,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
                 SecurityHeaders::class,
+                VerifyAdminJwtCookie::class,
                 ApplyUserLocale::class,
                 ApplyUserTheme::class,
             ])

@@ -49,9 +49,9 @@ class PerformanceCacheTest extends TestCase
     {
         $this->seed(RolePermissionSeeder::class);
 
-        $viewerRole = Role::where('slug', 'viewer')->firstOrFail();
+        $customerRole = Role::where('slug', 'customer')->firstOrFail();
         $user = User::factory()->create();
-        $user->roles()->attach($viewerRole);
+        $user->roles()->attach($customerRole);
 
         $this->assertFalse($user->hasPermission('settings.manage'));
 

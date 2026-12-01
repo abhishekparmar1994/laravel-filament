@@ -20,12 +20,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'avatar_url', 'theme', 'locale'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'mobile', 'password', 'is_active', 'avatar_url', 'theme', 'locale', 'fcm_token'])]
+#[Hidden(['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasEmailAuthentication
 {
     /** @use HasFactory<UserFactory> */
@@ -59,6 +60,14 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class);
+    }
+
+    /**
+     * Refresh tokens issued for this admin user.
+     */
+    public function refreshTokens(): MorphMany
+    {
+        return $this->morphMany(RefreshToken::class, 'tokenable');
     }
 
     /**

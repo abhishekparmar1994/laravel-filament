@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Http\Middleware\ApplyUserLocale;
 use App\Models\User;
+use App\Support\RoleHierarchy;
 use App\Support\ThemeManager;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -35,6 +36,11 @@ class ManageAppearance extends Page
     protected static ?int $navigationSort = 20;
 
     protected static ?string $title = 'Theme & Language';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
 
     /**
      * @var array<string, mixed>|null

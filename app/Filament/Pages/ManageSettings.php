@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Pages;
 
 use App\Mail\TestMail;
@@ -8,6 +10,7 @@ use App\Models\User;
 use App\Support\SystemNotifier;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -49,12 +52,26 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
+        $logo = (string) Setting::getValue('business_logo', '');
+
         $this->form->fill([
             'site_name' => (string) Setting::getValue('site_name', config('app.name')),
-            'site_tagline' => (string) Setting::getValue('site_tagline', 'Startup Admin Boilerplate'),
+            'site_tagline' => (string) Setting::getValue('site_tagline', 'Fresh Vegetables Delivered Every Morning'),
             'support_email' => (string) Setting::getValue('support_email', 'support@example.com'),
+            'support_phone' => (string) Setting::getValue('support_phone', '9876543210'),
+            'whatsapp_number' => (string) Setting::getValue('whatsapp_number', '9876543210'),
+            'business_logo' => $logo !== '' ? $logo : null,
             'maintenance_banner' => (string) Setting::getValue('maintenance_banner', ''),
             'registration_enabled' => Setting::getValue('registration_enabled', '0') === '1',
+            'order_cutoff_time' => (string) Setting::getValue('order_cutoff_time', '07:00 AM'),
+            'default_delivery_slot' => (string) Setting::getValue('default_delivery_slot', '8:00 AM - 12:00 PM'),
+            'default_delivery_fee' => (string) Setting::getValue('default_delivery_fee', '0'),
+            'free_delivery_above' => (string) Setting::getValue('free_delivery_above', '0'),
+            'enable_self_pickup' => Setting::getValue('enable_self_pickup', '0') === '1',
+            'cod_enabled' => Setting::getValue('cod_enabled', '1') === '1',
+            'online_payment_enabled' => Setting::getValue('online_payment_enabled', '1') === '1',
+            'auto_confirm_cod' => Setting::getValue('auto_confirm_cod', '1') === '1',
+            'auto_confirm_online' => Setting::getValue('auto_confirm_online', '1') === '1',
         ]);
     }
 
@@ -115,12 +132,12 @@ class ManageSettings extends Page
         return $schema
             ->columns(1)
             ->components([
-                Section::make('General')
+                Section::make('Business Branding & Contact')
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('site_name')
-                            ->label('Application Name')
+                            ->label('Application / Business Name')
                             ->required()
                             ->maxLength(100),
                         TextInput::make('support_email')
@@ -128,17 +145,63 @@ class ManageSettings extends Page
                             ->email()
                             ->required()
                             ->maxLength(255),
+                        TextInput::make('support_phone')
+                            ->label('Support Phone')
+                            ->maxLength(20),
+                        TextInput::make('whatsapp_number')
+                            ->label('WhatsApp Order Update Number')
+                            ->maxLength(20),
                         TextInput::make('site_tagline')
                             ->label('Tagline')
                             ->maxLength(255)
                             ->columnSpanFull(),
+                        FileUpload::make('business_logo')
+                            ->label('Business Logo')
+                            ->disk('public')
+                            ->directory('branding')
+                            ->image()
+                            ->maxSize(2048)
+                            ->columnSpanFull(),
                     ]),
-                Section::make('System & Access')
+                Section::make('Delivery & Slot Rules')
+                    ->columns(2)
+                    ->columnSpanFull()
                     ->schema([
+                        TextInput::make('order_cutoff_time')
+                            ->label('Morning Order Cutoff Time')
+                            ->placeholder('07:00 AM')
+                            ->maxLength(30),
+                        TextInput::make('default_delivery_slot')
+                            ->label('Default Delivery Window')
+                            ->placeholder('8:00 AM - 12:00 PM')
+                            ->maxLength(100),
+                        TextInput::make('default_delivery_fee')
+                            ->label('Default Delivery Fee (₹)')
+                            ->numeric()
+                            ->prefix('₹')
+                            ->default(0),
+                        TextInput::make('free_delivery_above')
+                            ->label('Free Delivery Above (₹)')
+                            ->numeric()
+                            ->prefix('₹')
+                            ->default(0)
+                            ->helperText('Set 0 to disable threshold override.'),
+                        Toggle::make('enable_self_pickup')
+                            ->label('Allow Customer Self-Pickup'),
+                    ]),
+                Section::make('Payments, Orders & System Access')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make('cod_enabled')->label('Enable Cash on Delivery (COD)'),
+                        Toggle::make('online_payment_enabled')->label('Enable Online Payment (Razorpay)'),
+                        Toggle::make('auto_confirm_cod')->label('Auto-Confirm COD Orders'),
+                        Toggle::make('auto_confirm_online')->label('Auto-Confirm Paid Online Orders'),
                         TextInput::make('maintenance_banner')
                             ->label('Notice Banner')
                             ->placeholder('Optional announcement shown to admins')
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->columnSpanFull(),
                         Toggle::make('registration_enabled')
                             ->label('Allow Self-Registration'),
                     ]),
@@ -176,8 +239,20 @@ class ManageSettings extends Page
         Setting::setValue('site_name', $state['site_name'], 'general', 'string');
         Setting::setValue('site_tagline', $state['site_tagline'] ?? '', 'general', 'string');
         Setting::setValue('support_email', $state['support_email'], 'general', 'string');
+        Setting::setValue('support_phone', $state['support_phone'] ?? '', 'general', 'string');
+        Setting::setValue('whatsapp_number', $state['whatsapp_number'] ?? '', 'general', 'string');
+        Setting::setValue('business_logo', $state['business_logo'] ?? '', 'general', 'string');
         Setting::setValue('maintenance_banner', $state['maintenance_banner'] ?? '', 'system', 'string');
         Setting::setValue('registration_enabled', (bool) ($state['registration_enabled'] ?? false), 'auth', 'boolean');
+        Setting::setValue('order_cutoff_time', $state['order_cutoff_time'] ?? '07:00 AM', 'delivery', 'string');
+        Setting::setValue('default_delivery_slot', $state['default_delivery_slot'] ?? '8:00 AM - 12:00 PM', 'delivery', 'string');
+        Setting::setValue('default_delivery_fee', $state['default_delivery_fee'] ?? '0', 'delivery', 'decimal');
+        Setting::setValue('free_delivery_above', $state['free_delivery_above'] ?? '0', 'delivery', 'decimal');
+        Setting::setValue('enable_self_pickup', (bool) ($state['enable_self_pickup'] ?? false), 'delivery', 'boolean');
+        Setting::setValue('cod_enabled', (bool) ($state['cod_enabled'] ?? true), 'payment', 'boolean');
+        Setting::setValue('online_payment_enabled', (bool) ($state['online_payment_enabled'] ?? true), 'payment', 'boolean');
+        Setting::setValue('auto_confirm_cod', (bool) ($state['auto_confirm_cod'] ?? true), 'orders', 'boolean');
+        Setting::setValue('auto_confirm_online', (bool) ($state['auto_confirm_online'] ?? true), 'orders', 'boolean');
 
         $actor = auth()->user();
 

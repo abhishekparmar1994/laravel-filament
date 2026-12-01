@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use App\Support\CsvSanitizer;
 use App\Support\SystemNotifier;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -29,7 +30,7 @@ class ListUsers extends ListRecords
                 ->label('Import CSV')
                 ->icon(Heroicon::OutlinedArrowUpTray)
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()?->can('create', User::class) ?? false)
+                ->visible(fn (): bool => auth()->user()?->hasRole('super-admin') ?? false)
                 ->schema([
                     FileUpload::make('csv_file')
                         ->label('Users CSV File')
@@ -40,6 +41,8 @@ class ListUsers extends ListRecords
                         ->required(),
                 ])
                 ->action(function (array $data): void {
+                    abort_unless(auth()->user()?->hasRole('super-admin'), 403);
+
                     $disk = Storage::disk('local');
                     $path = (string) ($data['csv_file'] ?? '');
 
@@ -67,7 +70,12 @@ class ListUsers extends ListRecords
                 ->label('Export CSV')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
-                ->action(fn (): StreamedResponse => static::exportCsv()),
+                ->visible(fn (): bool => auth()->user()?->hasRole('super-admin') ?? false)
+                ->action(function (): StreamedResponse {
+                    abort_unless(auth()->user()?->hasRole('super-admin'), 403);
+
+                    return static::exportCsv();
+                }),
             CreateAction::make(),
         ];
     }
@@ -140,7 +148,7 @@ class ListUsers extends ListRecords
                 ->orderBy('id')
                 ->chunk(200, function ($users) use ($handle): void {
                     foreach ($users as $user) {
-                        fputcsv($handle, [
+                        fputcsv($handle, CsvSanitizer::row([
                             $user->id,
                             $user->name,
                             $user->email,
@@ -149,7 +157,7 @@ class ListUsers extends ListRecords
                             $user->email_verified_at?->toDateTimeString() ?? '',
                             $user->last_login_at?->toDateTimeString() ?? '',
                             $user->created_at?->toDateTimeString() ?? '',
-                        ]);
+                        ]));
                     }
                 });
 

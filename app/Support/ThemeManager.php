@@ -7,7 +7,7 @@ use Filament\Support\Colors\Color;
 
 class ThemeManager
 {
-    public const DEFAULT_THEME = 'modern';
+    public const DEFAULT_THEME = 'balaji';
 
     /**
      * Metadata and Filament color palettes for each built-in admin theme preset.
@@ -17,6 +17,26 @@ class ThemeManager
     public static function presets(): array
     {
         return [
+            'balaji' => [
+                'label' => 'Balaji Fresh (Harvest Green & Cream)',
+                'description' => 'Daylight-bright #F8FAF5 organic canvas, #2E7D32 forest green accents, crisp white 12px cards, and mint active states.',
+                'colors' => [
+                    'primary' => [
+                        50 => '#f2fbf2',
+                        100 => '#e8f5e9',
+                        200 => '#cbffc2',
+                        300 => '#a3f69c',
+                        400 => '#66bb6a',
+                        500 => '#2e7d32',
+                        600 => '#2e7d32',
+                        700 => '#0d631b',
+                        800 => '#1b5e20',
+                        900 => '#005312',
+                        950 => '#002204',
+                    ],
+                    'gray' => Color::Slate,
+                ],
+            ],
             'modern' => [
                 'label' => 'Modern SaaS (Indigo & Slate)',
                 'description' => 'Crisp slate canvas, floating glass topbar, elevated cards, and modern indigo accents.',

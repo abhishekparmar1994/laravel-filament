@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Customer;
+use App\Models\DeliveryBoy;
 use App\Models\User;
 
 return [
@@ -42,6 +44,16 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'driver_jwt' => [
+            'driver' => 'jwt',
+            'provider' => 'delivery_boys',
+            'audience' => 'driver',
+        ],
+        'customer_jwt' => [
+            'driver' => 'jwt',
+            'provider' => 'customers',
+            'audience' => 'customer',
+        ],
     ],
 
     /*
@@ -65,6 +77,14 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'delivery_boys' => [
+            'driver' => 'eloquent',
+            'model' => DeliveryBoy::class,
+        ],
+        'customers' => [
+            'driver' => 'eloquent',
+            'model' => Customer::class,
         ],
 
         // 'users' => [

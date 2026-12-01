@@ -34,7 +34,7 @@ class ImpersonationManager
             return false;
         }
 
-        return $impersonator->hasPermission('users.impersonate');
+        return $impersonator->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN);
     }
 
     public static function start(User $impersonator, User $target): void

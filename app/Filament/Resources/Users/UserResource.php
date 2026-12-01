@@ -10,6 +10,7 @@ use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Schemas\UserInfolist;
 use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Models\User;
+use App\Support\RoleHierarchy;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -33,6 +34,11 @@ class UserResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
+
     /**
      * @return array<int, string>
      */
@@ -54,6 +60,29 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return UsersTable::configure($table);
+    }
+
+    /**
+     * Scope visible users strictly to child roles managed by the authenticated parent.
+     *
+     * @return Builder<User>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $visible = RoleHierarchy::visibleRoleSlugsFor(auth()->user());
+
+        if ($visible === null) {
+            return $query;
+        }
+
+        if ($visible === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query
+            ->whereHas('roles', fn (Builder $roleQuery): Builder => $roleQuery->whereIn('slug', $visible))
+            ->whereDoesntHave('roles', fn (Builder $roleQuery): Builder => $roleQuery->whereIn('slug', RoleHierarchy::PRIVILEGED_ROLES));
     }
 
     /**

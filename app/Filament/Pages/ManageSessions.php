@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\User;
+use App\Support\RoleHierarchy;
 use App\Support\SystemNotifier;
 use BackedEnum;
 use Filament\Notifications\Notification;
@@ -27,6 +28,11 @@ class ManageSessions extends Page
     protected static ?string $title = 'Active Browser Sessions';
 
     protected string $view = 'filament.pages.manage-sessions';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
 
     /**
      * @return Collection<int, array{id: string, ip_address: string, user_agent: string, last_active: string, is_current: bool}>

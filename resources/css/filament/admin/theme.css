@@ -4,95 +4,121 @@
 @source '../../../../resources/views/filament/**/*';
 
 /* ==========================================================================
-   Modern 2026 SaaS Layout System (Shared across all presets)
+   Balaji Enterprise Stitch Design System + Preset Layout Rules
    ========================================================================== */
 
 .fi-body {
-    background-color: #f8fafc;
+    background-color: #f8faf5;
+    color: #191c1a;
 }
 
 .dark .fi-body {
-    background-color: #09090b;
+    background-color: #0b110c;
 }
 
 .fi-simple-layout {
     background:
-        radial-gradient(circle at 18% 15%, color-mix(in oklab, var(--primary-500) 11%, transparent), transparent 42%),
-        radial-gradient(circle at 82% 85%, color-mix(in oklab, var(--primary-400) 10%, transparent), transparent 45%),
-        #f8fafc;
+        radial-gradient(circle at 18% 15%, rgba(46, 125, 50, 0.10), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(136, 217, 130, 0.14), transparent 45%),
+        #f8faf5;
 }
 
 .dark .fi-simple-layout {
     background:
-        radial-gradient(circle at 18% 15%, color-mix(in oklab, var(--primary-500) 16%, transparent), transparent 42%),
-        radial-gradient(circle at 82% 85%, color-mix(in oklab, var(--primary-400) 12%, transparent), transparent 45%),
-        #09090b;
+        radial-gradient(circle at 18% 15%, rgba(46, 125, 50, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(136, 217, 130, 0.12), transparent 45%),
+        #0b110c;
 }
 
-/* Floating glass topbar */
+/* Floating daylight topbar */
 .fi-topbar {
-    @apply border-b border-gray-200/75 bg-white/80 shadow-none ring-0 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/80;
+    @apply border-b border-slate-200/90 bg-white/95 shadow-none ring-0 backdrop-blur-md dark:border-white/10 dark:bg-gray-900/90;
 }
 
-/* Sleek sidebar rail */
+/* Clean white left navigation rail matching Stitch */
 .fi-sidebar {
-    @apply lg:border-e lg:border-gray-200/75 lg:bg-white/85 lg:backdrop-blur-md dark:lg:border-white/10 dark:lg:bg-gray-900/85;
+    @apply lg:border-e lg:border-slate-200/90 lg:bg-white dark:lg:border-white/10 dark:lg:bg-gray-900/95;
 }
 
 .fi-sidebar-group-label {
-    @apply text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500;
+    @apply text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-gray-400;
 }
 
 .fi-sidebar-item-btn,
 .fi-sidebar-database-notifications-btn {
-    @apply rounded-xl px-3 py-2 transition-all duration-150;
+    @apply rounded-lg px-3 py-2 transition-all duration-150;
 }
 
 .fi-sidebar-item.fi-active>.fi-sidebar-item-btn {
-    @apply bg-primary-50/90 text-primary-700 ring-1 ring-primary-500/15 shadow-2xs dark:bg-primary-950/60 dark:text-primary-300 dark:ring-primary-400/20;
+    background-color: #e8f5e9;
+    color: #0d631b;
+    box-shadow: inset 3px 0 0 #2e7d32;
+}
+
+.dark .fi-sidebar-item.fi-active>.fi-sidebar-item-btn {
+    @apply bg-primary-950/60 text-primary-300 ring-1 ring-primary-400/20;
+    box-shadow: inset 3px 0 0 #66bb6a;
 }
 
 .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-icon,
 .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label {
-    @apply font-semibold text-primary-700 dark:text-primary-300;
+    color: #0d631b;
+    @apply font-semibold dark:text-primary-300;
 }
 
-/* Crisp elevated cards, charts, tables & auth card */
+/* Level 1 cards, charts, tables (12px radius, #FFFFFF surface, hairline #E2E8F0 border) */
 .fi-section:not(.fi-section-not-contained):not(.fi-aside),
 .fi-ta-ctn,
 .fi-wi-stats-overview-stat,
 .fi-wi-chart {
-    @apply rounded-2xl bg-white ring-1 ring-gray-950/6 shadow-[0_1px_2px_rgba(15, 23, 42, 0.04), 0_8px_24px_-12px_rgba(15, 23, 42, 0.08)] dark:bg-gray-900 dark:ring-white/10 dark:shadow-none;
+    border-radius: 12px;
+    @apply bg-white ring-1 ring-slate-200/90 shadow-[0_1px_3px_0_rgba(15,23,42,0.05),0_1px_2px_-1px_rgba(15,23,42,0.03)] dark:bg-gray-900 dark:ring-white/10 dark:shadow-none;
 }
 
 .fi-wi-stats-overview-stat {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-8px_rgba(15, 23, 42, 0.12)];
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_15px_-3px_rgba(15,23,42,0.08),0_4px_6px_-4px_rgba(15,23,42,0.03)];
+}
+
+.fi-wi-stats-overview-stat-value,
+.fi-ta-cell {
+    font-variant-numeric: tabular-nums;
 }
 
 .fi-simple-main {
-    @apply rounded-3xl bg-white/95 ring-1 ring-gray-950/6 shadow-xl shadow-gray-950/5 backdrop-blur-md dark:bg-gray-900/95 dark:ring-white/10;
+    @apply rounded-2xl bg-white ring-1 ring-slate-200/90 shadow-lg shadow-slate-950/5 dark:bg-gray-900/95 dark:ring-white/10;
 }
 
-/* Crisp inputs & buttons */
+/* Interactive controls (8px radius, soft harvest-green focus glow) */
 .fi-input-wrp {
-    @apply rounded-xl bg-white shadow-2xs ring-1 ring-gray-200/90 transition duration-150 focus-within:ring-2 focus-within:ring-primary-500/35 dark:bg-white/5 dark:ring-white/15;
+    @apply rounded-lg bg-white shadow-2xs ring-1 ring-slate-300 transition duration-150 dark:bg-white/5 dark:ring-white/15;
+}
+
+.fi-input-wrp:focus-within {
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+    @apply ring-2 ring-primary-600;
 }
 
 .fi-btn {
-    @apply rounded-xl font-medium transition duration-150 active:scale-[0.98];
+    @apply rounded-lg font-semibold transition duration-150 active:scale-[0.98];
 }
 
 .fi-badge {
     @apply rounded-full;
 }
 
-/* Polished table headers & rows */
+/* Sticky data table header on #F8FAF5 canvas & mint row hover */
 .fi-ta-header-toolbar {
-    @apply bg-gray-50/60 dark:bg-white/2;
+    background-color: #f8faf5;
+    @apply border-b border-slate-200/90 dark:bg-white/2 dark:border-white/10;
+}
+
+.fi-ta-header-cell {
+    background-color: #f8faf5;
+    @apply text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-gray-900 dark:text-gray-400;
 }
 
 .fi-ta-row {
-    @apply transition-colors duration-100;
+    @apply transition-colors duration-100 hover:bg-[#f2fbf2]/70 dark:hover:bg-white/5;
 }
 
 /* Clean card-style notification items inside the normal right-docked panel */

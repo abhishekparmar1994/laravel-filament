@@ -59,13 +59,23 @@ trait LogsModelActivity
         $identifier = filled($subjectName) ? "\"{$subjectName}\" (#{$model->getKey()})" : "#{$model->getKey()}";
 
         try {
+            $propertiesPayload = $properties === [] ? null : $properties;
+
+            if (auth('web')->id() === null && auth()->check()) {
+                $actor = auth()->user();
+                $propertiesPayload = array_merge($propertiesPayload ?? [], [
+                    'actor_type' => $actor ? class_basename($actor) : null,
+                    'actor_id' => auth()->id(),
+                ]);
+            }
+
             ActivityLog::query()->create([
-                'user_id' => auth()->id(),
+                'user_id' => auth('web')->id(),
                 'event' => $event,
                 'subject_type' => $model::class,
                 'subject_id' => $model->getKey(),
                 'description' => "{$label} {$identifier} was {$event}",
-                'properties' => $properties === [] ? null : $properties,
+                'properties' => $propertiesPayload,
                 'ip_address' => request()?->ip(),
             ]);
         } catch (QueryException) {
@@ -82,6 +92,11 @@ trait LogsModelActivity
         return Arr::except($attributes, [
             'password',
             'remember_token',
+            'app_authentication_secret',
+            'app_authentication_recovery_codes',
+            'otp',
+            'code_hash',
+            'token_hash',
         ]);
     }
 }

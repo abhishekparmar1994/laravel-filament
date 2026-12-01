@@ -132,11 +132,11 @@ class AdvancedBoilerplateTest extends TestCase
     public function test_queue_monitor_and_system_health_enforce_permissions_and_manage_failed_jobs(): void
     {
         $admin = $this->createSuperAdmin();
-        $viewerRole = Role::where('slug', 'viewer')->firstOrFail();
-        $viewer = User::factory()->create();
-        $viewer->roles()->attach($viewerRole);
+        $customerRole = Role::where('slug', 'customer')->firstOrFail();
+        $customerUser = User::factory()->create();
+        $customerUser->roles()->attach($customerRole);
 
-        $this->actingAs($viewer);
+        $this->actingAs($customerUser);
         Livewire::test(ManageQueueJobs::class)->assertForbidden();
         Livewire::test(ManageSystemHealth::class)->assertForbidden();
 

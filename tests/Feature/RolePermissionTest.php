@@ -2,17 +2,28 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\ManageAppearance;
+use App\Filament\Pages\ManageSessions;
+use App\Filament\Resources\ActivityLogs\ActivityLogResource;
+use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\Permissions\Pages\CreatePermission;
 use App\Filament\Resources\Permissions\Pages\EditPermission;
 use App\Filament\Resources\Permissions\Pages\ListPermissions;
+use App\Filament\Resources\Permissions\PermissionResource;
 use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\UserResource;
+use App\Models\Order;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\ImpersonationManager;
+use App\Support\RoleHierarchy;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
@@ -44,7 +55,9 @@ class RolePermissionTest extends TestCase
 
         $this->assertDatabaseHas('roles', ['slug' => 'super-admin']);
         $this->assertDatabaseHas('roles', ['slug' => 'admin']);
-        $this->assertDatabaseHas('roles', ['slug' => 'viewer']);
+        $this->assertDatabaseHas('roles', ['slug' => 'customer']);
+        $this->assertDatabaseHas('roles', ['slug' => 'deliveryman']);
+        $this->assertDatabaseMissing('roles', ['slug' => 'viewer']);
         $this->assertDatabaseHas('permissions', ['slug' => 'users.view_any']);
         $this->assertTrue($firstUser->fresh()->hasRole('super-admin'));
     }
@@ -121,15 +134,23 @@ class RolePermissionTest extends TestCase
         $this->assertModelMissing($permission);
     }
 
-    public function test_viewer_role_is_restricted_by_policies(): void
+    public function test_restricted_panel_and_mobile_roles_enforce_policies(): void
     {
         $this->seed(RolePermissionSeeder::class);
 
-        $viewerRole = Role::where('slug', 'viewer')->firstOrFail();
-        $viewer = User::factory()->create();
-        $viewer->roles()->attach($viewerRole);
+        $viewUsersRole = Role::query()->create([
+            'name' => 'Read Only',
+            'slug' => 'read-only',
+            'description' => 'Read-only test role',
+        ]);
+        $viewUsersRole->permissions()->sync(
+            Permission::query()->whereIn('slug', ['panel.access', 'users.view_any', 'users.view'])->pluck('id')->all(),
+        );
 
-        $this->actingAs($viewer);
+        $restrictedUser = User::factory()->create();
+        $restrictedUser->roles()->attach($viewUsersRole);
+
+        $this->actingAs($restrictedUser);
 
         Livewire::test(ListUsers::class)->assertOk();
         Livewire::test(CreateUser::class)->assertForbidden();
@@ -148,5 +169,61 @@ class RolePermissionTest extends TestCase
         $this->assertFalse($admin->can('delete', $superAdminRole));
         $this->assertTrue($admin->canAccessPanel($panel));
         $this->assertFalse($guest->canAccessPanel($panel));
+    }
+
+    public function test_role_hierarchy_and_seeded_users_enforce_parent_child_visibility(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $superAdmin = User::where('email', 'superadmin@balajienterprise.com')->firstOrFail();
+        $storeAdmin = User::where('email', 'storeadmin@balajienterprise.com')->firstOrFail();
+        $customerUser = User::where('email', 'customer@balajienterprise.com')->firstOrFail();
+        $deliverymanUser = User::where('email', 'deliveryman@balajienterprise.com')->firstOrFail();
+
+        // Super Admin is parent of all roles & users
+        $this->actingAs($superAdmin);
+        Livewire::test(ListRoles::class)
+            ->assertOk()
+            ->assertSee('Super Admin')
+            ->assertSee('Admin')
+            ->assertSee('Customer')
+            ->assertSee('Deliveryman');
+
+        Livewire::test(ListUsers::class)
+            ->assertOk()
+            ->assertActionVisible('import')
+            ->assertActionVisible('export')
+            ->assertTableActionVisible('impersonate', $customerUser)
+            ->assertSee($storeAdmin->email)
+            ->assertSee($customerUser->email)
+            ->assertSee($deliverymanUser->email);
+
+        $this->assertTrue(ImpersonationManager::canImpersonate($superAdmin, $customerUser));
+        $this->assertTrue(UserResource::shouldRegisterNavigation());
+        $this->assertTrue(RoleResource::shouldRegisterNavigation());
+        $this->assertTrue(PermissionResource::shouldRegisterNavigation());
+        $this->assertTrue(ActivityLogResource::shouldRegisterNavigation());
+        $this->assertTrue(ManageAppearance::canAccess());
+        $this->assertTrue(ManageSessions::canAccess());
+
+        // Admin manages operations/catalogue/customers/drivers, NOT User Management, System, or Preferences menus
+        $this->actingAs($storeAdmin);
+        $this->assertFalse(UserResource::shouldRegisterNavigation());
+        $this->assertFalse(RoleResource::shouldRegisterNavigation());
+        $this->assertFalse(PermissionResource::shouldRegisterNavigation());
+        $this->assertFalse(ActivityLogResource::shouldRegisterNavigation());
+        $this->assertFalse(ManageAppearance::canAccess());
+        $this->assertFalse(ManageSessions::canAccess());
+
+        Livewire::test(ListUsers::class)->assertForbidden();
+        Livewire::test(ListRoles::class)->assertForbidden();
+        Livewire::test(ListPermissions::class)->assertForbidden();
+        Livewire::test(ListActivityLogs::class)->assertForbidden();
+
+        $this->assertFalse(ImpersonationManager::canImpersonate($storeAdmin, $customerUser));
+        $this->assertTrue(RoleHierarchy::canManageUser($storeAdmin, $customerUser));
+        $this->assertTrue(RoleHierarchy::canManageUser($storeAdmin, $deliverymanUser));
+        $this->assertFalse(RoleHierarchy::canManageUser($storeAdmin, $superAdmin));
+        $this->assertTrue($storeAdmin->can('viewAny', Order::class));
     }
 }
