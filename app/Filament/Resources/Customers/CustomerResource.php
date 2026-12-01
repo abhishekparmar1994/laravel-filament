@@ -24,17 +24,17 @@ class CustomerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Customers & Growth';
+    protected static string|UnitEnum|null $navigationGroup = 'Operations';
 
     protected static ?string $navigationLabel = 'Customers';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'name';
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
-        return __('Customers & Growth');
+        return __('Operations');
     }
 
     public static function getNavigationLabel(): string

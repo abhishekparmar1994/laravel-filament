@@ -9,6 +9,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\VerifyAdminJwtCookie;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\RoleHierarchy;
 use App\Support\ThemeManager;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -54,7 +55,7 @@ class AdminPanelProvider extends PanelProvider
                 AppAuthentication::make()->recoverable(),
                 EmailAuthentication::make(),
             ])
-            ->databaseNotifications()
+            ->databaseNotifications(fn (): bool => auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false)
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth(Width::Full)
             ->colors(ThemeManager::colorsFor(ThemeManager::DEFAULT_THEME))

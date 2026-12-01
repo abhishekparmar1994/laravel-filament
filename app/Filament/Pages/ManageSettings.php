@@ -7,6 +7,7 @@ namespace App\Filament\Pages;
 use App\Mail\TestMail;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\RoleHierarchy;
 use App\Support\SystemNotifier;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -100,7 +101,10 @@ class ManageSettings extends Page
                 ->label(__('Send Test Notification'))
                 ->icon(Heroicon::OutlinedBell)
                 ->color('gray')
+                ->visible(fn (): bool => auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false)
                 ->action(function (): void {
+                    abort_unless(auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false, 403);
+
                     $user = auth()->user();
 
                     if ($user instanceof User) {

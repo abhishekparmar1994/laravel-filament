@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Filament\Pages\ManageSessions;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\SystemNotifier;
 use Database\Seeders\RolePermissionSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -111,5 +113,37 @@ class DatabaseNotificationsTest extends TestCase
 
         $this->assertSame(1, $user->notifications()->count());
         $this->assertDatabaseCount('jobs', 0);
+    }
+
+    public function test_database_notifications_bell_and_test_action_are_restricted_to_super_admin(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $superAdminRole = Role::where('slug', 'super-admin')->firstOrFail();
+        $storeAdminRole = Role::where('slug', 'admin')->firstOrFail();
+        $settingsPermission = Permission::where('slug', 'settings.manage')->firstOrFail();
+        $storeAdminRole->permissions()->syncWithoutDetaching([$settingsPermission->id]);
+
+        $superAdmin = User::factory()->create();
+        $superAdmin->roles()->attach($superAdminRole);
+
+        $storeAdmin = User::factory()->create();
+        $storeAdmin->roles()->attach($storeAdminRole);
+
+        $this->actingAs($superAdmin);
+        $this->assertTrue(Filament::getPanel('admin')->hasDatabaseNotifications());
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('fi-topbar-database-notifications-btn');
+        Livewire::test(ManageSettings::class)
+            ->assertActionVisible('sendTestNotification');
+
+        $this->actingAs($storeAdmin);
+        $this->assertFalse(Filament::getPanel('admin')->hasDatabaseNotifications());
+        $this->get('/admin')
+            ->assertOk()
+            ->assertDontSee('fi-topbar-database-notifications-btn');
+        Livewire::test(ManageSettings::class)
+            ->assertActionHidden('sendTestNotification');
     }
 }

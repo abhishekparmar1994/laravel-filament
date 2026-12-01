@@ -58,12 +58,13 @@ class ViewOrder extends ViewRecord
                 ->color('gray')
                 ->visible(fn (): bool => $this->record instanceof Order && (auth()->user()?->hasPermission('orders.print') || auth()->user()?->can('view', $this->record)))
                 ->url(fn (): string => route('admin.orders.invoice', ['order' => $this->record]), shouldOpenInNewTab: true),
-            Action::make('printPackingSlip')
-                ->label(__('Print Packing Slip'))
-                ->icon(Heroicon::OutlinedTag)
-                ->color('gray')
-                ->visible(fn (): bool => $this->record instanceof Order && (auth()->user()?->hasPermission('orders.print') || auth()->user()?->can('view', $this->record)))
-                ->url(fn (): string => route('admin.orders.packing-slip', ['order' => $this->record]), shouldOpenInNewTab: true),
+            // Disabled for now per user request: Print Packing Slip action.
+            // Action::make('printPackingSlip')
+            //     ->label(__('Print Packing Slip'))
+            //     ->icon(Heroicon::OutlinedTag)
+            //     ->color('gray')
+            //     ->visible(fn (): bool => $this->record instanceof Order && (auth()->user()?->hasPermission('orders.print') || auth()->user()?->can('view', $this->record)))
+            //     ->url(fn (): string => route('admin.orders.packing-slip', ['order' => $this->record]), shouldOpenInNewTab: true),
             Action::make('assignDriver')
                 ->label(fn (): string => $this->record instanceof Order && $this->record->delivery_boy_id ? __('Change Rider') : __('Assign Driver'))
                 ->icon(Heroicon::OutlinedTruck)

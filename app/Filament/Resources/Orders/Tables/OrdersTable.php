@@ -125,12 +125,13 @@ class OrdersTable
                     ->color('gray')
                     ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
                     ->url(fn (Order $record): string => route('admin.orders.invoice', ['order' => $record]), shouldOpenInNewTab: true),
-                Action::make('printPackingSlip')
-                    ->label(__('Slip'))
-                    ->icon(Heroicon::OutlinedTag)
-                    ->color('gray')
-                    ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
-                    ->url(fn (Order $record): string => route('admin.orders.packing-slip', ['order' => $record]), shouldOpenInNewTab: true),
+                // Disabled for now per user request: Print Packing Slip row action.
+                // Action::make('printPackingSlip')
+                //     ->label(__('Slip'))
+                //     ->icon(Heroicon::OutlinedTag)
+                //     ->color('gray')
+                //     ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
+                //     ->url(fn (Order $record): string => route('admin.orders.packing-slip', ['order' => $record]), shouldOpenInNewTab: true),
                 Action::make('confirm')
                     ->label(__('Confirm'))
                     ->icon(Heroicon::OutlinedCheckCircle)

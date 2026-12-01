@@ -2,6 +2,7 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/vendor/filament-panels/**/*';
 
 /* ==========================================================================
    Balaji Enterprise Stitch Design System + Preset Layout Rules
@@ -30,40 +31,93 @@
         #0b110c;
 }
 
-/* Floating daylight topbar */
+/* Floating daylight topbar matching Stitch (#ffffff/90, #e7e9e4 hairline, 8px ambient shadow) */
 .fi-topbar {
-    @apply border-b border-slate-200/90 bg-white/95 shadow-none ring-0 backdrop-blur-md dark:border-white/10 dark:bg-gray-900/90;
+    background-color: rgba(255, 255, 255, 0.90);
+    border-bottom: 1px solid #e7e9e4;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+    @apply ring-0 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/90 dark:shadow-none;
 }
 
-/* Clean white left navigation rail matching Stitch */
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    background-color: #f2f4ef;
+    @apply ring-1 ring-transparent dark:bg-white/5;
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+    background-color: #ffffff;
+    box-shadow: 0 0 0 2px #0d631b;
+    @apply ring-0 dark:bg-gray-900;
+}
+
+/* Clean white left navigation rail & header matching Stitch */
 .fi-sidebar {
-    @apply lg:border-e lg:border-slate-200/90 lg:bg-white dark:lg:border-white/10 dark:lg:bg-gray-900/95;
+    background-color: #ffffff;
+    border-inline-end: 1px solid #e7e9e4;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+    @apply dark:border-white/10 dark:bg-gray-900/95 dark:shadow-none;
+}
+
+.fi-sidebar-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e7e9e4;
+    @apply dark:border-white/10 dark:bg-gray-900/95;
+}
+
+:root:not([data-theme]) .fi-sidebar-header .fi-logo,
+:root[data-theme='balaji'] .fi-sidebar-header .fi-logo {
+    color: #0d631b;
+    @apply font-bold tracking-tight dark:text-primary-400;
 }
 
 .fi-sidebar-group-label {
-    @apply text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-gray-400;
+    color: #707a6c;
+    @apply text-[11px] font-semibold tracking-wider uppercase dark:text-gray-400;
 }
 
 .fi-sidebar-item-btn,
 .fi-sidebar-database-notifications-btn {
-    @apply rounded-lg px-3 py-2 transition-all duration-150;
+    color: #40493d;
+    @apply rounded-lg px-3 py-2 transition-all duration-150 hover:bg-[#f2f4ef] hover:text-[#191c1a] dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white;
 }
 
-.fi-sidebar-item.fi-active>.fi-sidebar-item-btn {
-    background-color: #e8f5e9;
-    color: #0d631b;
-    box-shadow: inset 3px 0 0 #2e7d32;
+:root:not([data-theme]) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+:root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: #2e7d32;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(13, 99, 27, 0.22);
 }
 
-.dark .fi-sidebar-item.fi-active>.fi-sidebar-item-btn {
-    @apply bg-primary-950/60 text-primary-300 ring-1 ring-primary-400/20;
-    box-shadow: inset 3px 0 0 #66bb6a;
+:root:not([data-theme]) .dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+:root[data-theme='balaji'].dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-primary-600 text-white ring-1 ring-primary-400/20;
 }
 
-.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-icon,
-.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label {
-    color: #0d631b;
-    @apply font-semibold dark:text-primary-300;
+:root:not([data-theme]) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+:root:not([data-theme]) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+:root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+:root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #ffffff;
+    @apply font-semibold;
+}
+
+/* Primary Buttons matching Stitch (#2e7d32 solid, #0d631b hover, #ffffff text) */
+:root:not([data-theme]) .fi-btn.fi-color-primary:not(.fi-outlined),
+:root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined) {
+    background-color: #2e7d32;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(13, 99, 27, 0.20);
+}
+
+:root:not([data-theme]) .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]),
+:root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]) {
+    background-color: #0d631b;
+    color: #ffffff;
+}
+
+:root:not([data-theme]) .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon,
+:root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon {
+    color: #ffffff;
 }
 
 /* Level 1 cards, charts, tables (12px radius, #FFFFFF surface, hairline #E2E8F0 border) */
@@ -72,11 +126,16 @@
 .fi-wi-stats-overview-stat,
 .fi-wi-chart {
     border-radius: 12px;
-    @apply bg-white ring-1 ring-slate-200/90 shadow-[0_1px_3px_0_rgba(15,23,42,0.05),0_1px_2px_-1px_rgba(15,23,42,0.03)] dark:bg-gray-900 dark:ring-white/10 dark:shadow-none;
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+    @apply bg-white ring-1 ring-slate-200/90 dark:bg-gray-900 dark:ring-white/10 dark:shadow-none;
 }
 
 .fi-wi-stats-overview-stat {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_15px_-3px_rgba(15,23,42,0.08),0_4px_6px_-4px_rgba(15,23,42,0.03)];
+    @apply transition-all duration-200 hover:-translate-y-0.5;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
 }
 
 .fi-wi-stats-overview-stat-value,
@@ -84,8 +143,54 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Auth Split Shell & Stitch Form Inputs */
 .fi-simple-main {
     @apply rounded-2xl bg-white ring-1 ring-slate-200/90 shadow-lg shadow-slate-950/5 dark:bg-gray-900/95 dark:ring-white/10;
+}
+
+.balaji-auth-shell .fi-simple-main {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 72rem !important;
+}
+
+.balaji-auth-slot .fi-logo {
+    @apply hidden;
+}
+
+.balaji-auth-slot .fi-simple-header {
+    @apply items-start text-left mb-6;
+}
+
+.balaji-auth-slot .fi-simple-header-heading {
+    @apply text-2xl font-bold tracking-tight text-[#191c1a] dark:text-white;
+}
+
+.balaji-auth-slot .fi-simple-header-subheading {
+    @apply text-sm text-[#556158] dark:text-gray-400 mt-1;
+}
+
+.balaji-auth-slot .fi-input-wrp {
+    @apply rounded-xl border-0 ring-1 ring-stone-200 bg-white dark:bg-white/5 dark:ring-white/15;
+}
+
+.balaji-auth-slot .fi-input-wrp:focus-within {
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.16);
+    @apply ring-2 ring-[#2e7d32];
+}
+
+.balaji-auth-slot .fi-btn.fi-color-primary:not(.fi-outlined) {
+    @apply rounded-xl py-3 text-sm font-semibold shadow-md transition-all;
+    background-color: #2e7d32;
+    color: #ffffff;
+}
+
+.balaji-auth-slot .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]) {
+    background-color: #1b5e20;
 }
 
 /* Interactive controls (8px radius, soft harvest-green focus glow) */
@@ -122,15 +227,15 @@
 }
 
 /* Clean card-style notification items inside the normal right-docked panel */
-.fi-no-database.fi-modal .fi-modal-window-ctn>.fi-modal-window .fi-modal-content {
+.fi-no-database.fi-modal .fi-modal-window-ctn > .fi-modal-window .fi-modal-content {
     @apply p-4;
 }
 
-.fi-no-database.fi-modal .fi-modal-window-ctn>.fi-modal-window .fi-modal-content .fi-no-notifications {
+.fi-no-database.fi-modal .fi-modal-window-ctn > .fi-modal-window .fi-modal-content .fi-no-notifications {
     @apply flex flex-col gap-y-2.5 divide-y-0;
 }
 
-.fi-no-database.fi-modal .fi-modal-window-ctn>.fi-modal-window .fi-modal-content .fi-no-notifications> :last-child {
+.fi-no-database.fi-modal .fi-modal-window-ctn > .fi-modal-window .fi-modal-content .fi-no-notifications > :last-child {
     @apply border-b-0;
 }
 
@@ -173,12 +278,12 @@
     @apply bg-gray-100 dark:bg-gray-950;
 }
 
-:root[data-theme='noir'] .fi-sidebar-item.fi-active>.fi-sidebar-item-btn {
+:root[data-theme='noir'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     @apply bg-gray-900 text-white ring-gray-900 dark:bg-white/10 dark:text-primary-400 dark:ring-white/15;
 }
 
-:root[data-theme='noir'] .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-icon,
-:root[data-theme='noir'] .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label {
+:root[data-theme='noir'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+:root[data-theme='noir'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
     @apply text-white dark:text-primary-400;
 }
 
@@ -187,7 +292,6 @@
    ========================================================================== */
 
 @keyframes fi-notification-badge-pulse {
-
     0%,
     100% {
         transform: scale(1);
@@ -203,7 +307,6 @@
 }
 
 @keyframes fi-notification-bell-ring {
-
     0%,
     78%,
     100% {
@@ -227,25 +330,24 @@
     }
 }
 
-.fi-sidebar-database-notifications-btn-badge-ctn>.fi-badge,
+.fi-sidebar-database-notifications-btn-badge-ctn > .fi-badge,
 .fi-topbar-database-notifications-btn .fi-badge {
     @apply bg-primary-600 text-white ring-primary-600/20 dark:bg-primary-500 dark:text-gray-950;
     animation: fi-notification-badge-pulse 1.6s ease-in-out infinite;
 }
 
-.fi-sidebar-database-notifications-btn:has(.fi-sidebar-database-notifications-btn-badge-ctn)>.fi-icon,
-.fi-topbar-database-notifications-btn:has(.fi-badge)>.fi-icon {
+.fi-sidebar-database-notifications-btn:has(.fi-sidebar-database-notifications-btn-badge-ctn) > .fi-icon,
+.fi-topbar-database-notifications-btn:has(.fi-badge) > .fi-icon {
     @apply text-primary-600 dark:text-primary-400;
     transform-origin: top center;
     animation: fi-notification-bell-ring 3.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .fi-sidebar-database-notifications-btn-badge-ctn>.fi-badge,
+    .fi-sidebar-database-notifications-btn-badge-ctn > .fi-badge,
     .fi-topbar-database-notifications-btn .fi-badge,
-    .fi-sidebar-database-notifications-btn:has(.fi-sidebar-database-notifications-btn-badge-ctn)>.fi-icon,
-    .fi-topbar-database-notifications-btn:has(.fi-badge)>.fi-icon {
+    .fi-sidebar-database-notifications-btn:has(.fi-sidebar-database-notifications-btn-badge-ctn) > .fi-icon,
+    .fi-topbar-database-notifications-btn:has(.fi-badge) > .fi-icon {
         animation: none;
     }
 }

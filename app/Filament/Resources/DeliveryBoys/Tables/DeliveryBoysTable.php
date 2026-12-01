@@ -6,6 +6,7 @@ namespace App\Filament\Resources\DeliveryBoys\Tables;
 
 use App\Models\DeliveryBoy;
 use App\Services\Auth\RefreshTokenService;
+use App\Support\RoleHierarchy;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -65,8 +66,10 @@ class DeliveryBoysTable
                     ->icon(Heroicon::OutlinedShieldExclamation)
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn (DeliveryBoy $record): bool => auth()->user()?->can('update', $record) ?? false)
+                    ->visible(fn (): bool => auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false)
                     ->action(function (DeliveryBoy $record): void {
+                        abort_unless(auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false, 403);
+
                         app(RefreshTokenService::class)->revokeAllFor($record);
                         Notification::make()->title("Revoked app sessions for {$record->name}")->success()->send();
                     }),

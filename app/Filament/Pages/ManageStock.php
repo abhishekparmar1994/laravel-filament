@@ -28,7 +28,7 @@ class ManageStock extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = 'Catalogue';
 
-    protected static ?string $navigationLabel = 'Stock & Mandi Entry';
+    protected static ?string $navigationLabel = 'Stock Management';
 
     protected static ?int $navigationSort = 4;
 
@@ -41,7 +41,7 @@ class ManageStock extends Page implements HasTable
 
     public static function getNavigationLabel(): string
     {
-        return __('Stock & Mandi Entry');
+        return __('Stock Management');
     }
 
     public function getTitle(): string

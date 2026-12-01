@@ -227,4 +227,29 @@ class AdvancedBoilerplateTest extends TestCase
             ->assertSee('EN')
             ->assertSee('ગુજ');
     }
+
+    public function test_authentication_pages_use_stitch_split_design_and_localization(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('balaji-auth-shell')
+            ->assertSee('md:grid-cols-12')
+            ->assertSee('Terminal Portal')
+            ->assertSee('APMC Terminal Hub')
+            ->assertSee('256-bit Secured')
+            ->assertSee('EN');
+
+        $this->get('/admin/password-reset/request')
+            ->assertOk()
+            ->assertSee('balaji-auth-shell')
+            ->assertSee('Admin Operations Access');
+
+        $this->post(route('admin.locale.update'), ['locale' => 'gu'])
+            ->assertRedirect();
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('ટર્મિનલ પોર્ટલ')
+            ->assertSee('256-બિટ સુરક્ષિત');
+    }
 }

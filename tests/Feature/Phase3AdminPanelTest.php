@@ -264,4 +264,24 @@ class Phase3AdminPanelTest extends TestCase
         $settlementPage->set('tableRecordsPerPage', 25);
         $this->assertCount(12, $settlementPage->instance()->getTableRecords()->items());
     }
+
+    public function test_revoke_sessions_on_delivery_boys_is_visible_only_to_super_admin(): void
+    {
+        $superAdmin = $this->createSuperAdmin();
+        $storeAdminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+        $storeAdmin = User::factory()->create();
+        $storeAdmin->roles()->attach($storeAdminRole);
+
+        $driver = DeliveryBoy::factory()->create();
+
+        $this->actingAs($superAdmin);
+        Livewire::test(ListDeliveryBoys::class)
+            ->assertOk()
+            ->assertTableActionVisible('revokeSessions', $driver);
+
+        $this->actingAs($storeAdmin);
+        Livewire::test(ListDeliveryBoys::class)
+            ->assertOk()
+            ->assertTableActionHidden('revokeSessions', $driver);
+    }
 }
