@@ -37,29 +37,29 @@ class ListOrders extends ListRecords
     public function getTabs(): array
     {
         return [
-            'all' => Tab::make('All')
+            'all' => Tab::make(__('All'))
                 ->badge(fn (): int => Order::query()->count()),
-            'pending' => Tab::make('Pending')
+            'pending' => Tab::make(__('Pending'))
                 ->badge(fn (): int => Order::query()->where('status', Order::STATUS_PENDING)->count())
                 ->badgeColor('gray')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_PENDING)),
-            'confirmed' => Tab::make('Confirmed')
+            'confirmed' => Tab::make(__('Confirmed'))
                 ->badge(fn (): int => Order::query()->where('status', Order::STATUS_CONFIRMED)->count())
                 ->badgeColor('info')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_CONFIRMED)),
-            'preparing' => Tab::make('Preparing')
+            'preparing' => Tab::make(__('Preparing'))
                 ->badge(fn (): int => Order::query()->where('status', Order::STATUS_PREPARING)->count())
                 ->badgeColor('warning')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_PREPARING)),
-            'out_for_delivery' => Tab::make('Out for Delivery')
+            'out_for_delivery' => Tab::make(__('Out for Delivery'))
                 ->badge(fn (): int => Order::query()->where('status', Order::STATUS_OUT_FOR_DELIVERY)->count())
                 ->badgeColor('primary')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_OUT_FOR_DELIVERY)),
-            'delivered' => Tab::make('Delivered')
+            'delivered' => Tab::make(__('Delivered'))
                 ->badge(fn (): int => Order::query()->where('status', Order::STATUS_DELIVERED)->count())
                 ->badgeColor('success')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_DELIVERED)),
-            'cancelled' => Tab::make('Cancelled')
+            'cancelled' => Tab::make(__('Cancelled'))
                 ->badge(fn (): int => Order::query()->where('status', Order::STATUS_CANCELLED)->count())
                 ->badgeColor('danger')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_CANCELLED)),
@@ -73,13 +73,13 @@ class ListOrders extends ListRecords
     {
         return [
             Action::make('exportProcurement')
-                ->label('Procurement CSV')
+                ->label(__('Procurement CSV'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->visible(fn (): bool => auth()->user()?->hasPermission('orders.print') ?? false)
                 ->schema([
                     DatePicker::make('date')
-                        ->label('Delivery Date')
+                        ->label(__('Delivery Date'))
                         ->default(now()->toDateString())
                         ->required(),
                 ])

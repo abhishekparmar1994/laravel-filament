@@ -15,8 +15,9 @@ class ActivityLogsTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('event')
+                    ->label(__('Event'))
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
+                    ->color(fn (string $state): string => match ($state) {
                         'created' => 'success',
                         'updated' => 'info',
                         'deleted' => 'danger',
@@ -25,34 +26,36 @@ class ActivityLogsTable
                     })
                     ->sortable(),
                 TextColumn::make('description')
+                    ->label(__('Description'))
                     ->searchable(),
                 TextColumn::make('user.name')
-                    ->label('User')
-                    ->placeholder('System')
+                    ->label(__('User'))
+                    ->placeholder(__('System'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('subject_type')
-                    ->label('Resource')
-                    ->formatStateUsing(fn(?string $state): string => $state ? class_basename($state) : '-')
+                    ->label(__('Resource'))
+                    ->formatStateUsing(fn (?string $state): string => $state ? class_basename($state) : '-')
                     ->sortable(),
                 TextColumn::make('ip_address')
-                    ->label('IP')
+                    ->label(__('IP'))
                     ->placeholder('-')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
-                    ->label('When')
+                    ->label(__('When'))
                     ->since()
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('event')
+                    ->label(__('Event'))
                     ->options([
-                        'created' => 'Created',
-                        'updated' => 'Updated',
-                        'deleted' => 'Deleted',
-                        'restored' => 'Restored',
-                        'impersonated' => 'Impersonated',
-                        'stopped_impersonation' => 'Stopped Impersonation',
+                        'created' => __('Created'),
+                        'updated' => __('Updated'),
+                        'deleted' => __('Deleted'),
+                        'restored' => __('Restored'),
+                        'impersonated' => __('Impersonated'),
+                        'stopped_impersonation' => __('Stopped Impersonation'),
                     ]),
             ])
             ->recordActions([

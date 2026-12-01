@@ -50,23 +50,23 @@ class BusinessStatsOverview extends StatsOverviewWidget
             ->count();
 
         return [
-            Stat::make("Today's Orders", $todayCount)
-                ->description("{$deliveredToday} delivered today")
+            Stat::make(__("Today's Orders"), $todayCount)
+                ->description(__(':count delivered today', ['count' => $deliveredToday]))
                 ->descriptionIcon(Heroicon::OutlinedShoppingCart)
                 ->color('primary')
                 ->url(OrderResource::canViewAny() ? OrderResource::getUrl() : null),
-            Stat::make('Morning Revenue', '₹'.number_format($todayRevenue, 2))
-                ->description('Scheduled & confirmed gross value')
+            Stat::make(__('Morning Revenue'), '₹'.number_format($todayRevenue, 2))
+                ->description(__('Scheduled & confirmed gross value'))
                 ->descriptionIcon(Heroicon::OutlinedCurrencyRupee)
                 ->color('success')
                 ->url(OrderResource::canViewAny() ? OrderResource::getUrl() : null),
-            Stat::make('Unassigned Deliveries', $unassignedCount)
-                ->description('Awaiting driver dispatch')
+            Stat::make(__('Unassigned Deliveries'), $unassignedCount)
+                ->description(__('Awaiting driver dispatch'))
                 ->descriptionIcon(Heroicon::OutlinedTruck)
                 ->color($unassignedCount > 0 ? 'warning' : 'success')
                 ->url(OrderResource::canViewAny() ? OrderResource::getUrl() : null),
-            Stat::make('Pending COD Cash', '₹'.number_format($pendingCod, 2))
-                ->description('Awaiting cashier verification')
+            Stat::make(__('Pending COD Cash'), '₹'.number_format($pendingCod, 2))
+                ->description(__('Awaiting cashier verification'))
                 ->descriptionIcon(Heroicon::OutlinedBanknotes)
                 ->color($pendingCod > 0 ? 'info' : 'success')
                 ->url(ManageCashSettlements::canAccess() ? ManageCashSettlements::getUrl() : null),

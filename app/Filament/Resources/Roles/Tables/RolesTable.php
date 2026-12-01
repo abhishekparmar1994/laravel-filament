@@ -16,37 +16,40 @@ class RolesTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('Name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')
+                    ->label(__('Slug'))
                     ->badge()
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('permissions.name')
-                    ->label('Permissions')
+                    ->label(__('Permissions'))
                     ->badge()
                     ->limitList(3)
                     ->expandableLimitedList()
-                    ->placeholder('None')
+                    ->placeholder(__('None'))
                     ->searchable(),
                 TextColumn::make('users.name')
-                    ->label('Users')
+                    ->label(__('Users'))
                     ->badge()
                     ->limitList(3)
                     ->expandableLimitedList()
-                    ->placeholder('None')
+                    ->placeholder(__('None'))
                     ->searchable(),
                 TextColumn::make('permissions_count')
-                    ->label('Permission Count')
+                    ->label(__('Permission Count'))
                     ->counts('permissions')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('users_count')
-                    ->label('User Count')
+                    ->label(__('User Count'))
                     ->counts('users')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
+                    ->label(__('Created At'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

@@ -23,29 +23,32 @@ class CustomersTable
         return $table
             ->defaultSort('id', 'desc')
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('mobile')->searchable(),
-                TextColumn::make('orders_count')->label('Orders')->counts('orders')->badge()->color('info')->sortable(),
-                TextColumn::make('orders_sum_grand_total')->label('Lifetime Spend')->sum('orders', 'grand_total')->money('INR')->placeholder('₹0.00')->sortable(),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
+                TextColumn::make('mobile')->label(__('Mobile'))->searchable(),
+                TextColumn::make('orders_count')->label(__('Orders'))->counts('orders')->badge()->color('info')->sortable(),
+                TextColumn::make('orders_sum_grand_total')->label(__('Lifetime Spend'))->sum('orders', 'grand_total')->money('INR')->placeholder('₹0.00')->sortable(),
                 TextColumn::make('status')
+                    ->label(__('Status'))
                     ->badge()
                     ->color(fn (string $state): string => $state === 'active' ? 'success' : 'danger')
                     ->sortable(),
-                TextColumn::make('created_at')->since()->sortable(),
+                TextColumn::make('created_at')->label(__('Joined'))->since()->sortable(),
             ])
             ->filters([
-                SelectFilter::make('status')->options([
-                    'active' => 'Active',
-                    'blocked' => 'Blocked',
-                ]),
+                SelectFilter::make('status')
+                    ->label(__('Status'))
+                    ->options([
+                        'active' => __('Active'),
+                        'blocked' => __('Blocked'),
+                    ]),
                 Filter::make('repeat_buyers')
-                    ->label('Repeat Buyers (2+ Orders)')
+                    ->label(__('Repeat Buyers (2+ Orders)'))
                     ->query(fn (Builder $query): Builder => $query->has('orders', '>=', 2)),
             ])
             ->recordActions([
                 ViewAction::make(),
                 Action::make('toggleBlock')
-                    ->label(fn (Customer $record): string => $record->isBlocked() ? 'Unblock' : 'Block')
+                    ->label(fn (Customer $record): string => $record->isBlocked() ? __('Unblock') : __('Block'))
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color(fn (Customer $record): string => $record->isBlocked() ? 'success' : 'danger')
                     ->requiresConfirmation()

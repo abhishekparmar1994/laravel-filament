@@ -34,6 +34,21 @@ class ManageCashSettlements extends Page implements HasTable
 
     protected static ?string $title = 'COD Cash Collection & Reconciliation';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Operations');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('COD Settlements');
+    }
+
+    public function getTitle(): string
+    {
+        return __('COD Cash Collection & Reconciliation');
+    }
+
     protected string $view = 'filament.pages.manage-cash-settlements';
 
     public static function canAccess(): bool
@@ -44,30 +59,30 @@ class ManageCashSettlements extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Driver Daily COD Settlements')
+            ->heading(__('Driver Daily COD Settlements'))
             ->query(CashSettlement::query()->with(['deliveryBoy', 'verifiedBy']))
             ->defaultSort('date', 'desc')
             ->columns([
                 TextColumn::make('date')
-                    ->label('Date')
+                    ->label(__('Date'))
                     ->date()
                     ->sortable(),
                 TextColumn::make('deliveryBoy.name')
-                    ->label('Delivery Boy')
+                    ->label(__('Delivery Boy'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('cod_collected_amount')
-                    ->label('COD Collected')
+                    ->label(__('COD Collected'))
                     ->money('INR')
                     ->sortable(),
                 TextColumn::make('submitted_amount')
-                    ->label('Submitted')
+                    ->label(__('Submitted'))
                     ->money('INR')
                     ->sortable(),
                 TextColumn::make('status')
-                    ->label('Status')
+                    ->label(__('Status'))
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->formatStateUsing(fn (string $state): string => __(ucfirst($state)))
                     ->color(fn (string $state): string => match ($state) {
                         'verified' => 'success',
                         'submitted' => 'info',
@@ -75,34 +90,35 @@ class ManageCashSettlements extends Page implements HasTable
                     })
                     ->sortable(),
                 TextColumn::make('verifiedBy.name')
-                    ->label('Verified By')
+                    ->label(__('Verified By'))
                     ->placeholder('-'),
             ])
             ->filters([
                 Filter::make('date')
                     ->form([
-                        DatePicker::make('date')->label('Date'),
+                        DatePicker::make('date')->label(__('Date')),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query->when(
                         $data['date'] ?? null,
                         fn (Builder $q, string $date): Builder => $q->whereDate('date', $date),
                     )),
                 SelectFilter::make('status')
+                    ->label(__('Status'))
                     ->options([
-                        'pending' => 'Pending',
-                        'submitted' => 'Submitted',
-                        'verified' => 'Verified',
+                        'pending' => __('Pending'),
+                        'submitted' => __('Submitted'),
+                        'verified' => __('Verified'),
                     ]),
             ])
             ->recordActions([
                 Action::make('verify')
-                    ->label('Verify & Settle')
+                    ->label(__('Verify & Settle'))
                     ->button()
                     ->size('sm')
                     ->visible(fn (CashSettlement $record): bool => $record->status !== 'verified')
                     ->action(fn (CashSettlement $record) => $this->verifySettlement($record->id)),
             ])
-            ->emptyStateHeading('No COD settlements found.');
+            ->emptyStateHeading(__('No COD settlements found.'));
     }
 
     public function verifySettlement(int $id): void

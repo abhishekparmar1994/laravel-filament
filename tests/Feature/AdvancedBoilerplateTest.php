@@ -184,4 +184,47 @@ class AdvancedBoilerplateTest extends TestCase
         $this->assertSame(['imported' => 1, 'skipped' => 2], $summary);
         $this->assertDatabaseHas('users', ['email' => 'alice@example.com', 'name' => 'Alice Example']);
     }
+
+    public function test_admin_panel_supports_hindi_and_gujarati_localization(): void
+    {
+        $admin = $this->createSuperAdmin();
+        $this->actingAs($admin);
+
+        // Quick topbar locale switcher updates user locale + session + cookie.
+        $this->post(route('admin.locale.update'), ['locale' => 'hi'])
+            ->assertRedirect();
+        $this->assertSame('hi', $admin->fresh()->locale);
+        $this->assertSame('hi', session('locale'));
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('ऑर्डर')
+            ->assertSee('श्रेणियां')
+            ->assertSee('उत्पाद');
+
+        // Switch via ManageAppearance form to Gujarati.
+        Livewire::test(ManageAppearance::class)
+            ->fillForm([
+                'theme' => 'modern',
+                'locale' => 'gu',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('gu', $admin->fresh()->locale);
+
+        app()->setLocale('gu');
+        $this->assertSame('ઓર્ડર્સ', __('Orders'));
+        $this->assertSame('શ્રેણીઓ', __('Categories'));
+        $this->assertSame('પ્રતિ પેજ', __('filament::components/pagination.fields.records_per_page.label'));
+        $this->assertSame('શોધો', __('filament-tables::table.fields.search.label'));
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('ઓર્ડર્સ')
+            ->assertSee('શ્રેણીઓ')
+            ->assertSee('ઉત્પાદનો')
+            ->assertSee('EN')
+            ->assertSee('ગુજ');
+    }
 }

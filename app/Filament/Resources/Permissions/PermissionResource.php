@@ -30,6 +30,26 @@ class PermissionResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('User Management');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Permissions');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('Permission');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Permissions');
+    }
+
     public static function shouldRegisterNavigation(): bool
     {
         return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;

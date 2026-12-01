@@ -27,6 +27,21 @@ class ManageSessions extends Page
 
     protected static ?string $title = 'Active Browser Sessions';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Preferences');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Active Sessions');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Active Browser Sessions');
+    }
+
     protected string $view = 'filament.pages.manage-sessions';
 
     public static function canAccess(): bool

@@ -24,6 +24,21 @@ class ManageSystemHealth extends Page
 
     protected static ?string $title = 'System Health & Application Logs';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('System');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Health & Logs');
+    }
+
+    public function getTitle(): string
+    {
+        return __('System Health & Application Logs');
+    }
+
     protected string $view = 'filament.pages.manage-system-health';
 
     public static function canAccess(): bool

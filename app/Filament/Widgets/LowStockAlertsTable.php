@@ -26,7 +26,7 @@ class LowStockAlertsTable extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Low & Out-of-Stock Alerts')
+            ->heading(__('Low & Out-of-Stock Alerts'))
             ->query(
                 Product::query()
                     ->where('is_active', true)
@@ -36,14 +36,14 @@ class LowStockAlertsTable extends TableWidget
             )
             ->paginated(false)
             ->columns([
-                TextColumn::make('name_en')->label('Product'),
-                TextColumn::make('name_local')->label('Local Name')->placeholder('-'),
-                TextColumn::make('current_stock')->label('Available (kg)')->badge()->color('danger'),
-                TextColumn::make('low_stock_threshold')->label('Threshold (kg)'),
+                TextColumn::make('name_en')->label(__('Product')),
+                TextColumn::make('name_local')->label(__('Local Name'))->placeholder('-'),
+                TextColumn::make('current_stock')->label(__('Available (kg)'))->badge()->color('danger'),
+                TextColumn::make('low_stock_threshold')->label(__('Threshold (kg)')),
             ])
             ->headerActions([
                 Action::make('restock')
-                    ->label('Open Stock Entry')
+                    ->label(__('Open Stock Entry'))
                     ->icon(Heroicon::OutlinedArchiveBox)
                     ->url(fn (): string => ManageStock::getUrl())
                     ->visible(fn (): bool => ManageStock::canAccess()),

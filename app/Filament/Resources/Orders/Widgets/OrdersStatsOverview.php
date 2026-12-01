@@ -37,17 +37,17 @@ class OrdersStatsOverview extends StatsOverviewWidget
         $totalRiders = DeliveryBoy::query()->where('is_active', true)->count();
 
         return [
-            Stat::make('Slot Revenue (Today)', '₹'.number_format($revenueToday, 2))
-                ->description("{$todayCount} orders scheduled today")
+            Stat::make(__('Slot Revenue (Today)'), '₹'.number_format($revenueToday, 2))
+                ->description(__(':count orders scheduled today', ['count' => $todayCount]))
                 ->color('success'),
-            Stat::make('Unassigned Orders', (string) $unassigned)
-                ->description($unassigned > 0 ? 'Needs rider allocation' : 'All delivery orders assigned')
+            Stat::make(__('Unassigned Orders'), (string) $unassigned)
+                ->description($unassigned > 0 ? __('Needs rider allocation') : __('All delivery orders assigned'))
                 ->color($unassigned > 0 ? 'warning' : 'success'),
-            Stat::make('Total Crate Weight', number_format($loadedWeightKg, 1).' kg')
-                ->description("Across today's active orders")
+            Stat::make(__('Total Crate Weight'), number_format($loadedWeightKg, 1).' kg')
+                ->description(__("Across today's active orders"))
                 ->color('info'),
-            Stat::make('Active Riders', "{$activeRiders} / {$totalRiders}")
-                ->description('Available on morning routes')
+            Stat::make(__('Active Riders'), "{$activeRiders} / {$totalRiders}")
+                ->description(__('Available on morning routes'))
                 ->color('primary'),
         ];
     }

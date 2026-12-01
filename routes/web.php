@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\OrderDocumentController;
+use App\Http\Middleware\ApplyUserLocale;
+use App\Models\User;
 use App\Support\ImpersonationManager;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\Rule;
 
 Route::get('/', fn (): RedirectResponse => redirect('/admin'));
 
@@ -22,6 +26,22 @@ Route::middleware($swaggerMiddleware)->group(function (): void {
         ]);
     })->name('swagger.spec');
 });
+
+Route::post('/admin/locale', function (Request $request): RedirectResponse {
+    $validated = $request->validate([
+        'locale' => ['required', 'string', Rule::in(ApplyUserLocale::SUPPORTED_LOCALES)],
+    ]);
+
+    $locale = (string) $validated['locale'];
+    $request->session()->put('locale', $locale);
+
+    $user = $request->user();
+    if ($user instanceof User) {
+        $user->forceFill(['locale' => $locale])->saveQuietly();
+    }
+
+    return redirect()->back()->withCookie(cookie('app_locale', $locale, 60 * 24 * 365));
+})->middleware('web')->name('admin.locale.update');
 
 Route::middleware(['web', 'auth'])->group(function (): void {
     Route::get('/admin/orders/{order}/invoice', [OrderDocumentController::class, 'invoice'])->name('admin.orders.invoice');

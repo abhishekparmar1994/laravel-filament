@@ -30,6 +30,26 @@ class OrderResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'order_number';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Operations');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Orders');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('Order');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Orders');
+    }
+
     /**
      * @return array<int, string>
      */

@@ -24,7 +24,7 @@ class LatestUsersTable extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Recent Users')
+            ->heading(__('Recent Users'))
             ->query(
                 User::query()
                     ->with('roles')
@@ -34,19 +34,21 @@ class LatestUsersTable extends TableWidget
             ->paginated(false)
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('Name'))
                     ->searchable(),
                 TextColumn::make('email')
+                    ->label(__('Email'))
                     ->searchable(),
                 TextColumn::make('roles.name')
-                    ->label('Roles')
+                    ->label(__('Roles'))
                     ->badge()
-                    ->placeholder('No role'),
+                    ->placeholder(__('No role')),
                 TextColumn::make('email_verified_at')
-                    ->label('Verified')
+                    ->label(__('Verified'))
                     ->dateTime()
-                    ->placeholder('Unverified'),
+                    ->placeholder(__('Unverified')),
                 TextColumn::make('created_at')
-                    ->label('Joined')
+                    ->label(__('Joined'))
                     ->since(),
             ])
             ->recordActions([

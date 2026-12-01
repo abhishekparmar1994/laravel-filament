@@ -26,35 +26,38 @@ class CategoriesTable
             ->reorderable('sort_order')
             ->columns([
                 ImageColumn::make('image_url')
-                    ->label('Image')
+                    ->label(__('Image'))
                     ->disk('public')
                     ->circular(),
                 TextColumn::make('name')
+                    ->label(__('Name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')
+                    ->label(__('Slug'))
                     ->badge()
                     ->searchable(),
                 TextColumn::make('products_count')
-                    ->label('Products')
+                    ->label(__('Products'))
                     ->badge()
                     ->color('success')
                     ->counts('products')
                     ->sortable(),
                 TextColumn::make('sort_order')
-                    ->label('Order')
+                    ->label(__('Order'))
                     ->sortable(),
                 IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(__('Active'))
                     ->boolean()
                     ->sortable(),
                 TextColumn::make('updated_at')
+                    ->label(__('Updated at'))
                     ->since()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('Status'),
+                    ->label(__('Status')),
                 TrashedFilter::make(),
             ])
             ->recordActions([

@@ -25,17 +25,17 @@ class ProductsStatsOverview extends StatsOverviewWidget
             ->count();
 
         return [
-            Stat::make('Total SKU Listings', (string) $totalSkus)
-                ->description('Catalog produce items')
+            Stat::make(__('Total SKU Listings'), (string) $totalSkus)
+                ->description(__('Catalog produce items'))
                 ->color('primary'),
-            Stat::make('Active in App', (string) $activeSkus)
-                ->description('Visible for ordering')
+            Stat::make(__('Active in App'), (string) $activeSkus)
+                ->description(__('Visible for ordering'))
                 ->color('success'),
-            Stat::make('Low Stock Alert', (string) $lowStock)
-                ->description('At or below threshold')
+            Stat::make(__('Low Stock Alert'), (string) $lowStock)
+                ->description(__('At or below threshold'))
                 ->color($lowStock > 0 ? 'warning' : 'success'),
-            Stat::make('Out of Stock', (string) $outOfStock)
-                ->description('Requires mandi restock')
+            Stat::make(__('Out of Stock'), (string) $outOfStock)
+                ->description(__('Requires mandi restock'))
                 ->color($outOfStock > 0 ? 'danger' : 'success'),
         ];
     }

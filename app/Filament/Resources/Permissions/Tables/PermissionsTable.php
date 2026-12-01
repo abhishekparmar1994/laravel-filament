@@ -17,34 +17,39 @@ class PermissionsTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('Name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')
+                    ->label(__('Slug'))
                     ->badge()
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('group')
+                    ->label(__('Group'))
                     ->badge()
-                    ->placeholder('General')
+                    ->placeholder(__('General'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('roles.name')
-                    ->label('Roles')
+                    ->label(__('Roles'))
                     ->badge()
-                    ->placeholder('None')
+                    ->placeholder(__('None'))
                     ->searchable(),
                 TextColumn::make('roles_count')
-                    ->label('Role Count')
+                    ->label(__('Role Count'))
                     ->counts('roles')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
+                    ->label(__('Created At'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('roles')
+                    ->label(__('Roles'))
                     ->relationship('roles', 'name')
                     ->multiple()
                     ->preload(),

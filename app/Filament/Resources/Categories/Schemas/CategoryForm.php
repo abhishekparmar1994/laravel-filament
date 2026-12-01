@@ -19,11 +19,12 @@ class CategoryForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Category Details')
+                Section::make(__('Category Details'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('Name'))
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
@@ -33,11 +34,12 @@ class CategoryForm
                                 }
                             }),
                         TextInput::make('slug')
+                            ->label(__('Slug'))
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
                         FileUpload::make('image_url')
-                            ->label('Category Image')
+                            ->label(__('Category Image'))
                             ->disk('public')
                             ->directory('categories')
                             ->image()
@@ -45,11 +47,12 @@ class CategoryForm
                             ->maxSize(2048)
                             ->columnSpanFull(),
                         TextInput::make('sort_order')
+                            ->label(__('Sort Order'))
                             ->numeric()
                             ->default(0)
                             ->required(),
                         Toggle::make('is_active')
-                            ->label('Active')
+                            ->label(__('Active'))
                             ->default(true),
                     ]),
             ]);

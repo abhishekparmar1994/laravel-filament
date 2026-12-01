@@ -60,11 +60,15 @@ class AdminPanelProvider extends PanelProvider
             ->colors(ThemeManager::colorsFor(ThemeManager::DEFAULT_THEME))
             ->userMenuItems([
                 Action::make('appearance')
-                    ->label('Theme & Appearance')
+                    ->label(fn (): string => __('Theme & Appearance'))
                     ->icon(Heroicon::OutlinedPaintBrush)
                     ->visible(fn (): bool => ManageAppearance::canAccess())
                     ->url(fn (): string => ManageAppearance::getUrl()),
             ])
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): View => view('filament.components.locale-switcher'),
+            )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 function (): HtmlString {
@@ -95,12 +99,12 @@ class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
+                ApplyUserLocale::class,
+                ApplyUserTheme::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
                 SecurityHeaders::class,
                 VerifyAdminJwtCookie::class,
-                ApplyUserLocale::class,
-                ApplyUserTheme::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

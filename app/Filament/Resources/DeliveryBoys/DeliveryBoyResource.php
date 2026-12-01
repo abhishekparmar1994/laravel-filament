@@ -31,6 +31,26 @@ class DeliveryBoyResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Operations');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Delivery Boys');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('Delivery Boy');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Delivery Boys');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return DeliveryBoyForm::configure($schema);

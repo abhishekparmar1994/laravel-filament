@@ -29,50 +29,55 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('Name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
+                    ->label(__('Email'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('roles.name')
-                    ->label('Roles')
+                    ->label(__('Roles'))
                     ->badge()
                     ->searchable(),
                 IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(__('Active'))
                     ->boolean()
                     ->sortable(),
                 TextColumn::make('last_login_at')
-                    ->label('Last Login')
+                    ->label(__('Last Login'))
                     ->since()
-                    ->placeholder('Never')
+                    ->placeholder(__('Never'))
                     ->sortable(),
                 TextColumn::make('email_verified_at')
-                    ->label('Email Verified')
+                    ->label(__('Email Verified'))
                     ->dateTime()
-                    ->placeholder('Unverified')
+                    ->placeholder(__('Unverified'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
+                    ->label(__('Created At'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label(__('Updated At'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('roles')
+                    ->label(__('Roles'))
                     ->relationship('roles', 'name')
                     ->multiple()
                     ->preload(),
                 TernaryFilter::make('is_active')
-                    ->label('Account Status')
-                    ->trueLabel('Active only')
-                    ->falseLabel('Inactive only'),
+                    ->label(__('Account Status'))
+                    ->trueLabel(__('Active only'))
+                    ->falseLabel(__('Inactive only')),
                 TernaryFilter::make('email_verified_at')
-                    ->label('Email Verified')
+                    ->label(__('Email Verified'))
                     ->nullable(),
                 TrashedFilter::make(),
             ])
@@ -80,7 +85,7 @@ class UsersTable
                 ViewAction::make(),
                 EditAction::make(),
                 Action::make('impersonate')
-                    ->label('Login As')
+                    ->label(__('Login As'))
                     ->icon(Heroicon::OutlinedArrowLeftOnRectangle)
                     ->color('warning')
                     ->requiresConfirmation()

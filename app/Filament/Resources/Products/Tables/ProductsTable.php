@@ -32,27 +32,28 @@ class ProductsTable
         return $table
             ->columns([
                 ImageColumn::make('image_url')
-                    ->label('Image')
+                    ->label(__('Image'))
                     ->disk('public')
                     ->square(),
                 TextColumn::make('name_en')
-                    ->label('Product')
+                    ->label(__('Product'))
                     ->description(fn (Product $record): ?string => $record->name_local)
                     ->searchable(['name_en', 'name_local', 'sku'])
                     ->sortable(),
                 TextColumn::make('category.name')
+                    ->label(__('Category'))
                     ->badge()
                     ->sortable(),
                 TextColumn::make('weightOptions.weight_label')
-                    ->label('Pack Options')
+                    ->label(__('Pack Options'))
                     ->badge()
                     ->color('gray'),
                 TextColumn::make('base_price_per_kg')
-                    ->label('Price / kg')
+                    ->label(__('Price / kg'))
                     ->money('INR')
                     ->sortable(),
                 TextColumn::make('current_stock')
-                    ->label('Stock (kg)')
+                    ->label(__('Stock (kg)'))
                     ->badge()
                     ->color(fn (Product $record): string => match (true) {
                         (float) $record->current_stock <= 0 => 'danger',
@@ -61,27 +62,29 @@ class ProductsTable
                     })
                     ->sortable(),
                 IconColumn::make('is_featured')
-                    ->label('Featured')
+                    ->label(__('Featured'))
                     ->boolean()
                     ->toggleable(),
                 IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(__('Active'))
                     ->boolean()
                     ->sortable(),
                 TextColumn::make('updated_at')
+                    ->label(__('Updated at'))
                     ->since()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('category')
+                    ->label(__('Category'))
                     ->relationship('category', 'name')
                     ->preload(),
                 TernaryFilter::make('is_active')
-                    ->label('Active Status'),
+                    ->label(__('Active Status')),
                 TernaryFilter::make('is_featured')
-                    ->label('Featured'),
+                    ->label(__('Featured')),
                 Filter::make('low_stock')
-                    ->label('Low / Out of Stock')
+                    ->label(__('Low / Out of Stock'))
                     ->query(fn (Builder $query): Builder => $query->whereColumn('current_stock', '<=', 'low_stock_threshold')),
                 TrashedFilter::make(),
             ])
@@ -93,21 +96,21 @@ class ProductsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('bulkActivate')
-                        ->label('Set Active')
+                        ->label(__('Set Active'))
                         ->icon(Heroicon::OutlinedEye)
                         ->visible(fn (): bool => auth()->user()?->hasPermission('products.update') ?? false)
                         ->action(function (Collection $records): void {
                             $records->each(fn (Product $product) => $product->forceFill(['is_active' => true])->save());
-                            Notification::make()->title("Activated {$records->count()} product(s)")->success()->send();
+                            Notification::make()->title(__('Updated product visibility'))->success()->send();
                         }),
                     BulkAction::make('bulkDeactivate')
-                        ->label('Deactivate')
+                        ->label(__('Deactivate'))
                         ->icon(Heroicon::OutlinedEyeSlash)
                         ->color('warning')
                         ->visible(fn (): bool => auth()->user()?->hasPermission('products.update') ?? false)
                         ->action(function (Collection $records): void {
                             $records->each(fn (Product $product) => $product->forceFill(['is_active' => false])->save());
-                            Notification::make()->title("Deactivated {$records->count()} product(s)")->success()->send();
+                            Notification::make()->title(__('Updated product visibility'))->success()->send();
                         }),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),

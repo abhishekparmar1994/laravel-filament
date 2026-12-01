@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\ApplyUserLocale;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\ApiResponse;
@@ -39,6 +40,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->encryptCookies(except: JwtCookieFactory::COOKIE_NAMES);
         $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: [
+            ApplyUserLocale::class,
+        ]);
         $middleware->api(prepend: [
             ForceJsonResponse::class,
         ]);

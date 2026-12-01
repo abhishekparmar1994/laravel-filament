@@ -34,6 +34,21 @@ class ManageStock extends Page implements HasTable
 
     protected static ?string $title = 'Stock & Daily Mandi Inventory';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Catalogue');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Stock & Mandi Entry');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Stock & Daily Mandi Inventory');
+    }
+
     protected string $view = 'filament.pages.manage-stock';
 
     public string $productId = '';
@@ -64,21 +79,21 @@ class ManageStock extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Recent Stock Ledger')
+            ->heading(__('Recent Stock Ledger'))
             ->query(StockMovement::query()->with(['product', 'user']))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('created_at')
-                    ->label('When')
+                    ->label(__('When'))
                     ->since()
                     ->tooltip(fn (StockMovement $record): ?string => $record->created_at?->toDateTimeString())
                     ->sortable(),
                 TextColumn::make('product.name_en')
-                    ->label('Product')
+                    ->label(__('Product'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('reason')
-                    ->label('Reason')
+                    ->label(__('Reason'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'purchase' => 'success',
@@ -88,35 +103,36 @@ class ManageStock extends Page implements HasTable
                     })
                     ->sortable(),
                 TextColumn::make('change_kg')
-                    ->label('Delta (kg)')
+                    ->label(__('Delta (kg)'))
                     ->numeric(decimalPlaces: 2)
                     ->sortable(),
                 TextColumn::make('balance_after')
-                    ->label('Balance (kg)')
+                    ->label(__('Balance (kg)'))
                     ->numeric(decimalPlaces: 2)
                     ->placeholder('-')
                     ->sortable(),
                 TextColumn::make('supplier_cost')
-                    ->label('Cost (₹)')
+                    ->label(__('Cost (₹)'))
                     ->money('INR')
                     ->placeholder('-'),
                 TextColumn::make('note')
-                    ->label('Note')
+                    ->label(__('Note'))
                     ->placeholder('-')
                     ->limit(60)
                     ->wrap(),
             ])
             ->filters([
                 SelectFilter::make('reason')
+                    ->label(__('Reason'))
                     ->options([
-                        'purchase' => 'Purchase',
-                        'order' => 'Order',
-                        'wastage' => 'Wastage',
-                        'manual_correction' => 'Manual Correction',
-                        'close_day' => 'Close Day',
+                        'purchase' => __('Purchase'),
+                        'order' => __('Order'),
+                        'wastage' => __('Wastage'),
+                        'manual_correction' => __('Manual Correction'),
+                        'close_day' => __('Close Day'),
                     ]),
             ])
-            ->emptyStateHeading('No stock movements recorded yet.');
+            ->emptyStateHeading(__('No stock movements recorded yet.'));
     }
 
     public function submitAdjustment(InventoryService $inventory): void

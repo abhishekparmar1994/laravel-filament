@@ -34,6 +34,26 @@ class ProductResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name_en';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Catalogue');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Products');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('Product');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Products');
+    }
+
     /**
      * @return array<int, string>
      */

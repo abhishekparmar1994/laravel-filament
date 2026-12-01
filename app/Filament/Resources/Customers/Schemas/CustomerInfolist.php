@@ -15,17 +15,17 @@ class CustomerInfolist
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Customer Profile')
+                Section::make(__('Customer Profile'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        TextEntry::make('name'),
-                        TextEntry::make('mobile'),
-                        TextEntry::make('email')->placeholder('-'),
-                        TextEntry::make('status')->badge(),
-                        TextEntry::make('last_login_at')->dateTime()->placeholder('Never'),
-                        TextEntry::make('address')->placeholder('-')->columnSpanFull(),
-                        TextEntry::make('landmark')->placeholder('-')->columnSpanFull(),
+                        TextEntry::make('name')->label(__('Name')),
+                        TextEntry::make('mobile')->label(__('Mobile')),
+                        TextEntry::make('email')->label(__('Email'))->placeholder('-'),
+                        TextEntry::make('status')->label(__('Status'))->badge(),
+                        TextEntry::make('last_login_at')->label(__('Last Login'))->dateTime()->placeholder(__('Never')),
+                        TextEntry::make('address')->label(__('Address'))->placeholder('-')->columnSpanFull(),
+                        TextEntry::make('landmark')->label(__('Landmark'))->placeholder('-')->columnSpanFull(),
                     ]),
             ]);
     }

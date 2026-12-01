@@ -26,6 +26,26 @@ class ActivityLogResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('System');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Activity Logs');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('Activity Log');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('Activity Logs');
+    }
+
     public static function shouldRegisterNavigation(): bool
     {
         return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;

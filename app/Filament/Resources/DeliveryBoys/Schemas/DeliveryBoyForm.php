@@ -17,18 +17,21 @@ class DeliveryBoyForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Driver Details')
+                Section::make(__('Driver Details'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('Name'))
                             ->required()
                             ->maxLength(255),
                         TextInput::make('mobile')
+                            ->label(__('Mobile'))
                             ->required()
                             ->maxLength(20)
                             ->unique(ignoreRecord: true),
                         TextInput::make('password')
+                            ->label(__('Password'))
                             ->password()
                             ->revealable()
                             ->minLength(6)
@@ -36,20 +39,23 @@ class DeliveryBoyForm
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->dehydrated(fn (?string $state): bool => filled($state)),
                         Select::make('status')
+                            ->label(__('Status'))
                             ->options([
-                                'active' => 'Active / On Duty',
-                                'off_duty' => 'Off Duty',
+                                'active' => __('Active / On Duty'),
+                                'off_duty' => __('Off Duty'),
                             ])
                             ->default('active')
                             ->required(),
                         TextInput::make('vehicle_type')
+                            ->label(__('Vehicle Type'))
                             ->placeholder('Two-Wheeler / Tempo')
                             ->maxLength(50),
                         TextInput::make('vehicle_number')
+                            ->label(__('Vehicle Number'))
                             ->placeholder('GJ-01-AB-1234')
                             ->maxLength(30),
                         Toggle::make('is_active')
-                            ->label('Account Active')
+                            ->label(__('Account Active'))
                             ->default(true),
                     ]),
             ]);

@@ -3,7 +3,7 @@
         <x-filament::section>
             <div class="grid gap-4 sm:grid-cols-3">
                 <div>
-                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Price Date</label>
+                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ __('Price Date') }}</label>
                     <input
                         type="date"
                         wire:model.live="date"
@@ -12,40 +12,40 @@
                     />
                 </div>
                 <div>
-                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Category</label>
+                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ __('Category') }}</label>
                     <select
                         wire:model.live="categoryId"
                         class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/5"
                     >
-                        <option value="">All Categories</option>
+                        <option value="">{{ __('All Categories') }}</option>
                         @foreach ($this->getCategories() as $category)
                             <option value="{{ $category->id }}">{{ $category->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Search Vegetable</label>
+                    <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">{{ __('Search Vegetable') }}</label>
                     <input
                         type="text"
                         wire:model.live.debounce.300ms="search"
-                        placeholder="Search English or Gujarati/Hindi..."
+                        placeholder="{{ __('Search English or Gujarati/Hindi...') }}"
                         class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/5"
                     />
                 </div>
             </div>
         </x-filament::section>
 
-        <x-filament::section heading="Today's Rate Sheet (₹ / kg)">
+        <x-filament::section :heading="__('Today\'s Rate Sheet (₹ / kg)')">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-white/10">
                         <tr>
-                            <th class="py-2 pr-4">Product</th>
-                            <th class="py-2 pr-4">Category</th>
-                            <th class="py-2 pr-4">Yesterday (₹)</th>
-                            <th class="py-2 pr-4">Today Price (₹/kg)</th>
-                            <th class="py-2 pr-4">Change</th>
-                            <th class="py-2">Visible</th>
+                            <th class="py-2 pr-4">{{ __('Product') }}</th>
+                            <th class="py-2 pr-4">{{ __('Category') }}</th>
+                            <th class="py-2 pr-4">{{ __('Yesterday (₹)') }}</th>
+                            <th class="py-2 pr-4">{{ __('Today Price (₹/kg)') }}</th>
+                            <th class="py-2 pr-4">{{ __('Change') }}</th>
+                            <th class="py-2">{{ __('Visible') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-white/10">
@@ -101,10 +101,10 @@
 
             <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
                 <x-filament::button color="gray" wire:click="copyYesterdayRates">
-                    Copy Yesterday's Rates
+                    {{ __('Copy Yesterday\'s Rates') }}
                 </x-filament::button>
                 <x-filament::button wire:click="savePrices">
-                    Save Daily Prices &amp; Recalculate Packs
+                    {{ __('Save Daily Prices & Recalculate Packs') }}
                 </x-filament::button>
             </div>
         </x-filament::section>

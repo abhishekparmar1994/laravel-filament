@@ -37,6 +37,21 @@ class ManageAppearance extends Page
 
     protected static ?string $title = 'Theme & Language';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Preferences');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Appearance');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Theme & Language');
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
@@ -64,25 +79,26 @@ class ManageAppearance extends Page
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Choose Your Theme')
+                Section::make(__('Choose Your Theme'))
                     ->columnSpanFull()
-                    ->description('Each user can customize their own admin panel look.')
+                    ->description(__('Each user can customize their own admin panel look.'))
                     ->schema([
                         Radio::make('theme')
-                            ->label('Theme Preset')
+                            ->label(__('Theme Preset'))
                             ->options(ThemeManager::options())
                             ->descriptions(ThemeManager::descriptions())
                             ->required(),
                     ]),
-                Section::make('Language & Locale')
+                Section::make(__('Language & Locale'))
                     ->schema([
                         Select::make('locale')
-                            ->label('Interface Language')
+                            ->label(__('Interface Language'))
                             ->options([
                                 'en' => 'English',
+                                'hi' => 'हिन्दी (Hindi)',
+                                'gu' => 'ગુજરાતી (Gujarati)',
                                 'es' => 'Español',
                                 'fr' => 'Français',
-                                'hi' => 'हिन्दी',
                             ])
                             ->required()
                             ->native(false),
@@ -107,7 +123,7 @@ class ManageAppearance extends Page
             ->footer([
                 Actions::make([
                     Action::make('save')
-                        ->label('Apply Preferences')
+                        ->label(__('Apply Preferences'))
                         ->submit('save'),
                 ]),
             ]);
@@ -130,14 +146,15 @@ class ManageAppearance extends Page
             ])->save();
         }
 
+        session(['locale' => $locale]);
         app()->setLocale($locale);
         FilamentColor::register(ThemeManager::colorsFor($theme));
 
         Notification::make()
-            ->title('Preferences updated')
+            ->title(__('Preferences updated'))
             ->success()
             ->send();
 
-        $this->redirect(static::getUrl(), navigate: true);
+        $this->redirect(static::getUrl());
     }
 }

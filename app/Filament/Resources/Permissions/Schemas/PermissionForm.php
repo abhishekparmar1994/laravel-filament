@@ -15,11 +15,12 @@ class PermissionForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Permission Details')
+                Section::make(__('Permission Details'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('Name'))
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
@@ -30,11 +31,13 @@ class PermissionForm
                                 }
                             }),
                         TextInput::make('slug')
+                            ->label(__('Slug'))
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->helperText('Dot-separated identifier, e.g. users.create'),
+                            ->helperText(__('Dot-separated identifier, e.g. users.create')),
                         TextInput::make('group')
+                            ->label(__('Group'))
                             ->maxLength(100)
                             ->placeholder('users')
                             ->columnSpanFull(),

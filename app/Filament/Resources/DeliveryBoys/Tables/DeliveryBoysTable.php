@@ -28,36 +28,40 @@ class DeliveryBoysTable
                     ->disk('public')
                     ->circular(),
                 TextColumn::make('name')
+                    ->label(__('Name'))
                     ->description(fn (DeliveryBoy $record): string => $record->mobile)
                     ->searchable(['name', 'mobile'])
                     ->sortable(),
-                TextColumn::make('vehicle_number')->label('Vehicle')->placeholder('-'),
+                TextColumn::make('vehicle_number')->label(__('Vehicle'))->placeholder('-'),
                 TextColumn::make('status')
+                    ->label(__('Status'))
                     ->badge()
                     ->color(fn (string $state): string => $state === 'active' ? 'success' : 'gray')
                     ->sortable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
-                TextColumn::make('orders_count')->label('Orders')->counts('orders')->badge()->color('info')->sortable(),
+                IconColumn::make('is_active')->label(__('Active'))->boolean(),
+                TextColumn::make('orders_count')->label(__('Orders'))->counts('orders')->badge()->color('info')->sortable(),
                 TextColumn::make('pending_cod')
-                    ->label('Pending COD')
+                    ->label(__('Pending COD'))
                     ->state(fn (DeliveryBoy $record): float => (float) $record->cashSettlements()
                         ->where('status', '!=', 'verified')
                         ->selectRaw('COALESCE(SUM(cod_collected_amount - submitted_amount), 0) as balance')
                         ->value('balance'))
                     ->money('INR'),
-                TextColumn::make('last_login_at')->since()->placeholder('Never'),
+                TextColumn::make('last_login_at')->label(__('Last Login'))->since()->placeholder(__('Never')),
             ])
             ->filters([
-                SelectFilter::make('status')->options([
-                    'active' => 'Active',
-                    'off_duty' => 'Off Duty',
-                ]),
-                TernaryFilter::make('is_active')->label('Account Status'),
+                SelectFilter::make('status')
+                    ->label(__('Status'))
+                    ->options([
+                        'active' => __('Active'),
+                        'off_duty' => __('Off Duty'),
+                    ]),
+                TernaryFilter::make('is_active')->label(__('Account Status')),
             ])
             ->recordActions([
                 EditAction::make(),
                 Action::make('revokeSessions')
-                    ->label('Revoke Sessions')
+                    ->label(__('Revoke Sessions'))
                     ->icon(Heroicon::OutlinedShieldExclamation)
                     ->color('danger')
                     ->requiresConfirmation()

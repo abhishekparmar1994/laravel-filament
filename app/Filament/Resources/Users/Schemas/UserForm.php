@@ -17,19 +17,22 @@ class UserForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('User Details')
+                Section::make(__('User Details'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('Name'))
                             ->required()
                             ->maxLength(255),
                         TextInput::make('email')
+                            ->label(__('Email'))
                             ->email()
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
                         TextInput::make('password')
+                            ->label(__('Password'))
                             ->password()
                             ->revealable()
                             ->minLength(8)
@@ -38,6 +41,7 @@ class UserForm
                             // Keep the existing password intact when editing without a new password.
                             ->dehydrated(fn (?string $state): bool => filled($state)),
                         Select::make('roles')
+                            ->label(__('Roles'))
                             ->relationship(
                                 name: 'roles',
                                 titleAttribute: 'name',
@@ -53,9 +57,9 @@ class UserForm
                             ->preload()
                             ->searchable(),
                         Toggle::make('is_active')
-                            ->label('Active Account')
+                            ->label(__('Active Account'))
                             ->default(true)
-                            ->helperText('Inactive users cannot sign in to the admin panel.')
+                            ->helperText(__('Inactive users cannot sign in to the admin panel.'))
                             ->columnSpanFull(),
                     ]),
             ]);

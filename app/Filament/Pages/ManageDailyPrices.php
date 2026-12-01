@@ -27,6 +27,21 @@ class ManageDailyPrices extends Page
 
     protected static ?string $title = 'Daily Bulk Price Editor';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('Catalogue');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Daily Prices');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Daily Bulk Price Editor');
+    }
+
     protected string $view = 'filament.pages.manage-daily-prices';
 
     public string $date = '';

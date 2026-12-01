@@ -40,7 +40,7 @@ class ViewOrder extends ViewRecord
     public function getTitle(): string|Htmlable
     {
         if ($this->record instanceof Order) {
-            return "Order {$this->record->order_number}";
+            return __('Order')." {$this->record->order_number}";
         }
 
         return parent::getTitle();
@@ -53,25 +53,25 @@ class ViewOrder extends ViewRecord
     {
         return [
             Action::make('printInvoice')
-                ->label('Print Invoice')
+                ->label(__('Print Invoice'))
                 ->icon(Heroicon::OutlinedDocumentText)
                 ->color('gray')
                 ->visible(fn (): bool => $this->record instanceof Order && (auth()->user()?->hasPermission('orders.print') || auth()->user()?->can('view', $this->record)))
                 ->url(fn (): string => route('admin.orders.invoice', ['order' => $this->record]), shouldOpenInNewTab: true),
             Action::make('printPackingSlip')
-                ->label('Print Packing Slip')
+                ->label(__('Print Packing Slip'))
                 ->icon(Heroicon::OutlinedTag)
                 ->color('gray')
                 ->visible(fn (): bool => $this->record instanceof Order && (auth()->user()?->hasPermission('orders.print') || auth()->user()?->can('view', $this->record)))
                 ->url(fn (): string => route('admin.orders.packing-slip', ['order' => $this->record]), shouldOpenInNewTab: true),
             Action::make('assignDriver')
-                ->label(fn (): string => $this->record instanceof Order && $this->record->delivery_boy_id ? 'Change Rider' : 'Assign Driver')
+                ->label(fn (): string => $this->record instanceof Order && $this->record->delivery_boy_id ? __('Change Rider') : __('Assign Driver'))
                 ->icon(Heroicon::OutlinedTruck)
                 ->color('primary')
                 ->visible(fn (): bool => $this->record instanceof Order && ! in_array($this->record->status, [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true) && (auth()->user()?->can('update', $this->record) ?? false))
                 ->schema([
                     Select::make('delivery_boy_id')
-                        ->label('Delivery Boy')
+                        ->label(__('Delivery Boy'))
                         ->options(fn (): array => DeliveryBoy::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                         ->default(fn (): ?int => $this->record instanceof Order ? $this->record->delivery_boy_id : null)
                         ->searchable()
@@ -86,7 +86,7 @@ class ViewOrder extends ViewRecord
                     }
                 }),
             Action::make('cancel')
-                ->label('Cancel Order')
+                ->label(__('Cancel Order'))
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
                 ->requiresConfirmation()

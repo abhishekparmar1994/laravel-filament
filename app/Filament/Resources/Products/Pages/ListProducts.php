@@ -32,21 +32,21 @@ class ListProducts extends ListRecords
     public function getTabs(): array
     {
         return [
-            'all' => Tab::make('All')
+            'all' => Tab::make(__('All'))
                 ->badge(fn (): int => Product::query()->count()),
-            'active' => Tab::make('Active')
+            'active' => Tab::make(__('Active'))
                 ->badge(fn (): int => Product::query()->where('is_active', true)->count())
                 ->badgeColor('success')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('is_active', true)),
-            'low_stock' => Tab::make('Low Stock')
+            'low_stock' => Tab::make(__('Low Stock'))
                 ->badge(fn (): int => Product::query()->where('is_active', true)->where('current_stock', '>', 0)->whereColumn('current_stock', '<=', 'low_stock_threshold')->count())
                 ->badgeColor('warning')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('is_active', true)->where('current_stock', '>', 0)->whereColumn('current_stock', '<=', 'low_stock_threshold')),
-            'out_of_stock' => Tab::make('Out of Stock')
+            'out_of_stock' => Tab::make(__('Out of Stock'))
                 ->badge(fn (): int => Product::query()->where('is_active', true)->where('current_stock', '<=', 0)->count())
                 ->badgeColor('danger')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('is_active', true)->where('current_stock', '<=', 0)),
-            'featured' => Tab::make('Featured')
+            'featured' => Tab::make(__('Featured'))
                 ->badge(fn (): int => Product::query()->where('is_featured', true)->count())
                 ->badgeColor('primary')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('is_featured', true)),

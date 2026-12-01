@@ -11,9 +11,15 @@ class UserGrowthChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'User Signups (Last 7 Days)';
+    public function getHeading(): ?string
+    {
+        return __('User Signups (Last 7 Days)');
+    }
 
-    protected ?string $description = 'Daily new account registrations.';
+    public function getDescription(): ?string
+    {
+        return __('Daily new account registrations.');
+    }
 
     protected ?string $maxHeight = '260px';
 

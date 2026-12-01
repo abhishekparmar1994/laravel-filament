@@ -16,11 +16,12 @@ class RoleForm
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Role Details')
+                Section::make(__('Role Details'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('Name'))
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
@@ -31,19 +32,22 @@ class RoleForm
                                 }
                             }),
                         TextInput::make('slug')
+                            ->label(__('Slug'))
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
                             ->disabledOn('edit')
                             ->dehydrated(),
                         TextInput::make('description')
+                            ->label(__('Description'))
                             ->maxLength(255)
                             ->columnSpanFull(),
                     ]),
-                Section::make('Permissions')
+                Section::make(__('Permissions'))
                     ->columnSpanFull()
                     ->schema([
                         CheckboxList::make('permissions')
+                            ->label(__('Permissions'))
                             ->relationship('permissions', 'name')
                             ->columns(3)
                             ->searchable()

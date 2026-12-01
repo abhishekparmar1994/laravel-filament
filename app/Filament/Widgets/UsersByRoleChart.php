@@ -11,9 +11,15 @@ class UsersByRoleChart extends ChartWidget
 {
     protected static ?int $sort = 3;
 
-    protected ?string $heading = 'Users by Role';
+    public function getHeading(): ?string
+    {
+        return __('Users by Role');
+    }
 
-    protected ?string $description = 'Distribution of assigned roles across accounts.';
+    public function getDescription(): ?string
+    {
+        return __('Distribution of assigned roles across accounts.');
+    }
 
     protected ?string $maxHeight = '260px';
 

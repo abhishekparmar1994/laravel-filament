@@ -40,6 +40,21 @@ class ManageSettings extends Page
 
     protected static ?string $title = 'Application Settings';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('System');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Settings');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Application Settings');
+    }
+
     /**
      * @var array<string, mixed>|null
      */
@@ -82,7 +97,7 @@ class ManageSettings extends Page
     {
         return [
             Action::make('sendTestNotification')
-                ->label('Send Test Notification')
+                ->label(__('Send Test Notification'))
                 ->icon(Heroicon::OutlinedBell)
                 ->color('gray')
                 ->action(function (): void {
@@ -91,8 +106,8 @@ class ManageSettings extends Page
                     if ($user instanceof User) {
                         SystemNotifier::notifyUser(
                             $user,
-                            'Test Database Notification',
-                            'Your database notifications drawer is configured and working.',
+                            __('Test Database Notification'),
+                            __('Your database notifications drawer is configured and working.'),
                             'success',
                         );
 
@@ -100,17 +115,17 @@ class ManageSettings extends Page
                     }
 
                     Notification::make()
-                        ->title('Test notification sent to your Notifications drawer')
+                        ->title(__('Test notification sent to your Notifications drawer'))
                         ->success()
                         ->send();
                 }),
             Action::make('sendTestEmail')
-                ->label('Send Test Email')
+                ->label(__('Send Test Email'))
                 ->icon(Heroicon::OutlinedEnvelope)
                 ->color('gray')
                 ->schema([
                     TextInput::make('recipient')
-                        ->label('Recipient Email')
+                        ->label(__('Recipient Email'))
                         ->email()
                         ->required()
                         ->default(fn (): string => (string) (auth()->user()?->email ?? '')),
@@ -120,7 +135,7 @@ class ManageSettings extends Page
                     Mail::to((string) $data['recipient'])->send(new TestMail($siteName));
 
                     Notification::make()
-                        ->title("Test email dispatched to {$data['recipient']}")
+                        ->title(__('Test email dispatched to :email', ['email' => $data['recipient']]))
                         ->success()
                         ->send();
                 }),
@@ -132,78 +147,78 @@ class ManageSettings extends Page
         return $schema
             ->columns(1)
             ->components([
-                Section::make('Business Branding & Contact')
+                Section::make(__('Business Branding & Contact'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('site_name')
-                            ->label('Application / Business Name')
+                            ->label(__('Application / Business Name'))
                             ->required()
                             ->maxLength(100),
                         TextInput::make('support_email')
-                            ->label('Support Email')
+                            ->label(__('Support Email'))
                             ->email()
                             ->required()
                             ->maxLength(255),
                         TextInput::make('support_phone')
-                            ->label('Support Phone')
+                            ->label(__('Support Phone'))
                             ->maxLength(20),
                         TextInput::make('whatsapp_number')
-                            ->label('WhatsApp Order Update Number')
+                            ->label(__('WhatsApp Order Update Number'))
                             ->maxLength(20),
                         TextInput::make('site_tagline')
-                            ->label('Tagline')
+                            ->label(__('Tagline'))
                             ->maxLength(255)
                             ->columnSpanFull(),
                         FileUpload::make('business_logo')
-                            ->label('Business Logo')
+                            ->label(__('Business Logo'))
                             ->disk('public')
                             ->directory('branding')
                             ->image()
                             ->maxSize(2048)
                             ->columnSpanFull(),
                     ]),
-                Section::make('Delivery & Slot Rules')
+                Section::make(__('Delivery & Slot Rules'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('order_cutoff_time')
-                            ->label('Morning Order Cutoff Time')
+                            ->label(__('Morning Order Cutoff Time'))
                             ->placeholder('07:00 AM')
                             ->maxLength(30),
                         TextInput::make('default_delivery_slot')
-                            ->label('Default Delivery Window')
+                            ->label(__('Default Delivery Window'))
                             ->placeholder('8:00 AM - 12:00 PM')
                             ->maxLength(100),
                         TextInput::make('default_delivery_fee')
-                            ->label('Default Delivery Fee (₹)')
+                            ->label(__('Default Delivery Fee (₹)'))
                             ->numeric()
                             ->prefix('₹')
                             ->default(0),
                         TextInput::make('free_delivery_above')
-                            ->label('Free Delivery Above (₹)')
+                            ->label(__('Free Delivery Above (₹)'))
                             ->numeric()
                             ->prefix('₹')
                             ->default(0)
-                            ->helperText('Set 0 to disable threshold override.'),
+                            ->helperText(__('Set 0 to disable threshold override.')),
                         Toggle::make('enable_self_pickup')
-                            ->label('Allow Customer Self-Pickup'),
+                            ->label(__('Allow Customer Self-Pickup')),
                     ]),
-                Section::make('Payments, Orders & System Access')
+                Section::make(__('Payments, Orders & System Access'))
                     ->columns(2)
                     ->columnSpanFull()
                     ->schema([
-                        Toggle::make('cod_enabled')->label('Enable Cash on Delivery (COD)'),
-                        Toggle::make('online_payment_enabled')->label('Enable Online Payment (Razorpay)'),
-                        Toggle::make('auto_confirm_cod')->label('Auto-Confirm COD Orders'),
-                        Toggle::make('auto_confirm_online')->label('Auto-Confirm Paid Online Orders'),
+                        Toggle::make('cod_enabled')->label(__('Enable Cash on Delivery (COD)')),
+                        Toggle::make('online_payment_enabled')->label(__('Enable Online Payment (Razorpay)')),
+                        Toggle::make('auto_confirm_cod')->label(__('Auto-Confirm COD Orders')),
+                        Toggle::make('auto_confirm_online')->label(__('Auto-Confirm Paid Online Orders')),
                         TextInput::make('maintenance_banner')
-                            ->label('Notice Banner')
-                            ->placeholder('Optional announcement shown to admins')
+                            ->label(__('Notice Banner'))
+                            ->placeholder(__('Optional announcement shown to admins'))
                             ->maxLength(255)
                             ->columnSpanFull(),
                         Toggle::make('registration_enabled')
-                            ->label('Allow Self-Registration'),
+                            ->label(__('Allow Self-Registration')),
                     ]),
             ])
             ->statePath('data');
@@ -225,7 +240,7 @@ class ManageSettings extends Page
             ->footer([
                 Actions::make([
                     Action::make('save')
-                        ->label('Save Settings')
+                        ->label(__('Save Settings'))
                         ->submit('save')
                         ->keyBindings(['mod+s']),
                 ]),
@@ -257,14 +272,14 @@ class ManageSettings extends Page
         $actor = auth()->user();
 
         SystemNotifier::notifyAdmins(
-            'Application Settings Updated',
-            'System configuration was updated.',
+            __('Application Settings Updated'),
+            __('System configuration was updated.'),
             'info',
             $actor instanceof User ? $actor : null,
         );
 
         Notification::make()
-            ->title('Settings saved')
+            ->title(__('Settings saved'))
             ->success()
             ->send();
     }

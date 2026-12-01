@@ -4,8 +4,8 @@
     @endphp
 
     <x-filament::section
-        heading="Signed-in Devices"
-        description="Manage active sessions across your browsers and devices. Revoke any session you do not recognize."
+        :heading="__('Signed-in Devices')"
+        :description="__('Manage active sessions across your browsers and devices. Revoke any session you do not recognize.')"
     >
         <div class="space-y-4">
             @forelse ($sessions as $session)
@@ -17,7 +17,7 @@
                             </span>
                             @if ($session['is_current'])
                                 <x-filament::badge color="success">
-                                    This device
+                                    {{ __('This device') }}
                                 </x-filament::badge>
                             @endif
                         </div>
@@ -25,7 +25,7 @@
                             {{ $session['user_agent'] }}
                         </p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                            Last active {{ $session['last_active'] }}
+                            {{ __('Last active') }} {{ $session['last_active'] }}
                         </p>
                     </div>
 
@@ -35,13 +35,13 @@
                             size="sm"
                             wire:click="revokeSession('{{ $session['id'] }}')"
                         >
-                            Revoke
+                            {{ __('Revoke') }}
                         </x-filament::button>
                     @endunless
                 </div>
             @empty
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    No database-backed sessions found for your account. (Sessions appear here when SESSION_DRIVER=database.)
+                    {{ __('No database-backed sessions found for your account. (Sessions appear here when SESSION_DRIVER=database.)') }}
                 </p>
             @endforelse
 
@@ -51,7 +51,7 @@
                         color="danger"
                         wire:click="revokeOtherSessions"
                     >
-                        Log Out Other Browser Sessions
+                        {{ __('Log Out Other Browser Sessions') }}
                     </x-filament::button>
                 </div>
             @endif

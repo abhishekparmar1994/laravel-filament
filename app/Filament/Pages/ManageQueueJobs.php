@@ -26,6 +26,21 @@ class ManageQueueJobs extends Page
 
     protected static ?string $title = 'Queue & Failed Jobs Monitor';
 
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('System');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Queue & Jobs');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Queue & Failed Jobs Monitor');
+    }
+
     protected string $view = 'filament.pages.manage-queue-jobs';
 
     public static function canAccess(): bool

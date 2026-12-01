@@ -9,10 +9,10 @@
     $totalWeightKg = (float) $order->items->sum(fn ($item): float => (float) $item->weight_in_kg * (int) $item->quantity);
 
     $stages = [
-        Order::STATUS_CONFIRMED => ['label' => 'Confirmed', 'key' => 'confirmed_at'],
-        Order::STATUS_PREPARING => ['label' => 'Preparing (In Crate)', 'key' => 'preparing_at'],
-        Order::STATUS_OUT_FOR_DELIVERY => ['label' => 'Out for Delivery', 'key' => 'out_for_delivery_at'],
-        Order::STATUS_DELIVERED => ['label' => 'Delivered', 'key' => 'delivered_at'],
+        Order::STATUS_CONFIRMED => ['label' => __('Confirmed'), 'key' => 'confirmed_at'],
+        Order::STATUS_PREPARING => ['label' => __('Preparing (In Crate)'), 'key' => 'preparing_at'],
+        Order::STATUS_OUT_FOR_DELIVERY => ['label' => __('Out for Delivery'), 'key' => 'out_for_delivery_at'],
+        Order::STATUS_DELIVERED => ['label' => __('Delivered'), 'key' => 'delivered_at'],
     ];
 
     $stageOrder = [
@@ -55,20 +55,20 @@
                             Order::STATUS_CANCELLED => 'danger',
                             default => 'gray',
                         }">
-                            {{ ucwords(str_replace('_', ' ', $order->status)) }}
+                            {{ __(ucwords(str_replace('_', ' ', $order->status))) }}
                         </x-filament::badge>
                         <x-filament::badge color="success">
-                            Slot: {{ $order->delivery_slot }}
+                            {{ __('Slot') }}: {{ $order->delivery_slot }}
                         </x-filament::badge>
                     </div>
                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                        Placed {{ $order->created_at?->format('d M Y, h:i A') }}
-                        • Delivery Date: {{ $order->delivery_date?->format('d M Y') }}
-                        • {{ ucfirst($order->fulfillment_type) }}
+                        {{ __('Placed') }} {{ $order->created_at?->format('d M Y, h:i A') }}
+                        • {{ __('Delivery Date') }}: {{ $order->delivery_date?->format('d M Y') }}
+                        • {{ __(ucfirst($order->fulfillment_type)) }}
                     </p>
                 </div>
                 <div class="text-right">
-                    <div class="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">Grand Total</div>
+                    <div class="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __('Grand Total') }}</div>
                     <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">₹{{ number_format((float) $order->grand_total, 2) }}</div>
                 </div>
             </div>
@@ -78,12 +78,12 @@
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-semibold text-gray-950 dark:text-white">Order Progress &amp; Route Stage</h2>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Live packhouse and rider fulfillment chain</p>
+                    <h2 class="text-base font-semibold text-gray-950 dark:text-white">{{ __('Order Progress & Route Stage') }}</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('Live packhouse and rider fulfillment chain') }}</p>
                 </div>
                 @if ($order->status === Order::STATUS_CANCELLED)
                     <x-filament::badge color="danger">
-                        Cancelled: {{ $order->cancellation_reason ?? 'No reason recorded' }}
+                        {{ __('Cancelled') }}: {{ $order->cancellation_reason ?? __('No reason recorded') }}
                     </x-filament::badge>
                 @endif
             </div>
@@ -107,14 +107,14 @@
                                 {{ $stepNum }}
                             </span>
                             @if ($isCurrent)
-                                <x-filament::badge color="primary" size="sm">Current</x-filament::badge>
+                                <x-filament::badge color="primary" size="sm">{{ __('Current') }}</x-filament::badge>
                             @elseif ($reached)
-                                <x-filament::badge color="success" size="sm">Done</x-filament::badge>
+                                <x-filament::badge color="success" size="sm">{{ __('Done') }}</x-filament::badge>
                             @endif
                         </div>
                         <div class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">{{ $stageInfo['label'] }}</div>
                         <div class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                            {{ $timeline[$stageInfo['key']] ?? 'Pending' }}
+                            {{ $timeline[$stageInfo['key']] ?? __('Pending') }}
                         </div>
                     </div>
                     @php($stepNum++)
@@ -123,25 +123,25 @@
 
             @if (! in_array($order->status, [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true) && (auth()->user()?->can('update', $order) ?? false))
                 <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 dark:border-white/10">
-                    <span class="mr-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Advance Workflow Status:</span>
+                    <span class="mr-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ __('Advance Workflow Status:') }}</span>
                     @if ($order->status === Order::STATUS_PENDING)
                         <x-filament::button size="sm" color="info" wire:click="advanceStatus('{{ Order::STATUS_CONFIRMED }}')">
-                            Mark Confirmed
+                            {{ __('Mark Confirmed') }}
                         </x-filament::button>
                     @endif
                     @if (in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_CONFIRMED], true))
                         <x-filament::button size="sm" color="warning" wire:click="advanceStatus('{{ Order::STATUS_PREPARING }}')">
-                            Mark Preparing (In Crate)
+                            {{ __('Mark Preparing (In Crate)') }}
                         </x-filament::button>
                     @endif
                     @if (in_array($order->status, [Order::STATUS_CONFIRMED, Order::STATUS_PREPARING], true))
                         <x-filament::button size="sm" color="primary" wire:click="advanceStatus('{{ Order::STATUS_OUT_FOR_DELIVERY }}')">
-                            Mark Out for Delivery
+                            {{ __('Mark Out for Delivery') }}
                         </x-filament::button>
                     @endif
                     @if ($order->status === Order::STATUS_OUT_FOR_DELIVERY)
                         <x-filament::button size="sm" color="success" wire:click="advanceStatus('{{ Order::STATUS_DELIVERED }}')">
-                            Mark Delivered &amp; Closed
+                            {{ __('Mark Delivered & Closed') }}
                         </x-filament::button>
                     @endif
                 </div>
@@ -155,8 +155,8 @@
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-base font-semibold text-gray-950 dark:text-white">Order Items ({{ $order->items->count() }} Fresh Items)</h2>
-                            <x-filament::badge color="info">Gross Wt: {{ number_format($totalWeightKg, 2) }} kg</x-filament::badge>
+                            <h2 class="text-base font-semibold text-gray-950 dark:text-white">{{ __('Order Items (:count Fresh Items)', ['count' => $order->items->count()]) }}</h2>
+                            <x-filament::badge color="info">{{ __('Gross Wt') }}: {{ number_format($totalWeightKg, 2) }} kg</x-filament::badge>
                         </div>
                         <div class="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1 text-xs dark:border-white/10 dark:bg-white/5">
                             <button
@@ -168,7 +168,7 @@
                                     'text-gray-600 dark:text-gray-300' => $itemsTab !== 'all',
                                 ])
                             >
-                                All Produce ({{ $order->items->count() }})
+                                {{ __('All Produce (:count)', ['count' => $order->items->count()]) }}
                             </button>
                             <button
                                 type="button"
@@ -179,7 +179,7 @@
                                     'text-gray-600 dark:text-gray-300' => $itemsTab !== 'checklist',
                                 ])
                             >
-                                Crate Checklist
+                                {{ __('Crate Checklist') }}
                             </button>
                         </div>
                     </div>
@@ -189,13 +189,13 @@
                             <thead class="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-white/10">
                                 <tr>
                                     @if ($itemsTab === 'checklist')
-                                        <th class="py-2.5 pr-3">Pack</th>
+                                        <th class="py-2.5 pr-3">{{ __('Pack') }}</th>
                                     @endif
-                                    <th class="py-2.5 pr-4">Vegetable / Produce</th>
-                                    <th class="py-2.5 pr-4">Pack Spec</th>
-                                    <th class="py-2.5 pr-4 text-right">Qty</th>
-                                    <th class="py-2.5 pr-4 text-right">Rate</th>
-                                    <th class="py-2.5 text-right">Line Total</th>
+                                    <th class="py-2.5 pr-4">{{ __('Vegetable / Produce') }}</th>
+                                    <th class="py-2.5 pr-4">{{ __('Pack Spec') }}</th>
+                                    <th class="py-2.5 pr-4 text-right">{{ __('Qty') }}</th>
+                                    <th class="py-2.5 pr-4 text-right">{{ __('Rate') }}</th>
+                                    <th class="py-2.5 text-right">{{ __('Line Total') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-white/10">
@@ -234,25 +234,25 @@
 
                     <div class="mt-5 flex flex-col gap-1.5 border-t border-gray-200 pt-4 text-sm dark:border-white/10 sm:ml-auto sm:w-80">
                         <div class="flex justify-between text-gray-600 dark:text-gray-300">
-                            <span>Items Subtotal</span>
+                            <span>{{ __('Items Subtotal') }}</span>
                             <span>₹{{ number_format((float) $order->subtotal, 2) }}</span>
                         </div>
                         @if ((float) $order->discount_amount > 0)
                             <div class="flex justify-between text-success-600">
-                                <span>Discount</span>
+                                <span>{{ __('Discount') }}</span>
                                 <span>-₹{{ number_format((float) $order->discount_amount, 2) }}</span>
                             </div>
                         @endif
                         <div class="flex justify-between text-gray-600 dark:text-gray-300">
-                            <span>Slot Delivery Fee</span>
+                            <span>{{ __('Slot Delivery Fee') }}</span>
                             @if ((float) $order->delivery_fee > 0)
                                 <span>₹{{ number_format((float) $order->delivery_fee, 2) }}</span>
                             @else
-                                <x-filament::badge color="success" size="sm">FREE</x-filament::badge>
+                                <x-filament::badge color="success" size="sm">{{ __('FREE') }}</x-filament::badge>
                             @endif
                         </div>
                         <div class="mt-1 flex justify-between border-t border-gray-200 pt-2 text-base font-bold text-primary-700 dark:border-white/10 dark:text-primary-400">
-                            <span>Grand Total</span>
+                            <span>{{ __('Grand Total') }}</span>
                             <span>₹{{ number_format((float) $order->grand_total, 2) }}</span>
                         </div>
                     </div>
@@ -262,28 +262,28 @@
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
                     <div class="mb-3 flex items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-semibold text-gray-950 dark:text-white">Packer &amp; Dispatch Instructions</h2>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">Internal crate handling notes visible to packhouse &amp; admin</p>
+                            <h2 class="text-base font-semibold text-gray-950 dark:text-white">{{ __('Packer & Dispatch Instructions') }}</h2>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('Internal crate handling notes visible to packhouse & admin') }}</p>
                         </div>
                     </div>
 
                     @if ($order->customer_notes)
                         <div class="mb-3 rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
-                            <strong>Customer Note:</strong> {{ $order->customer_notes }}
+                            <strong>{{ __('Customer Note:') }}</strong> {{ $order->customer_notes }}
                         </div>
                     @endif
 
                     <textarea
                         wire:model="adminNotes"
                         rows="3"
-                        placeholder="Add crate packing or delivery notes..."
+                        placeholder="{{ __('Add crate packing or delivery notes...') }}"
                         class="w-full rounded-xl border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-white/15 dark:bg-white/5 dark:text-white"
                     ></textarea>
 
                     @if (auth()->user()?->can('update', $order) ?? false)
                         <div class="mt-3 flex justify-end">
                             <x-filament::button size="sm" wire:click="saveAdminNotes">
-                                Save Note
+                                {{ __('Save Note') }}
                             </x-filament::button>
                         </div>
                     @endif
@@ -295,8 +295,8 @@
                 {{-- Customer Card --}}
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
                     <div class="mb-3 flex items-center justify-between">
-                        <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Customer Details</h3>
-                        <x-filament::badge color="success">{{ $customerOrderCount }} Orders</x-filament::badge>
+                        <h3 class="text-sm font-semibold text-gray-950 dark:text-white">{{ __('Customer Details') }}</h3>
+                        <x-filament::badge color="success">{{ __(':count Orders', ['count' => $customerOrderCount]) }}</x-filament::badge>
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
@@ -305,24 +305,24 @@
                         <div>
                             <div class="font-semibold text-gray-900 dark:text-white">{{ $customerName }}</div>
                             <div class="text-xs text-gray-500 dark:text-gray-400">
-                                Lifetime Spend: ₹{{ number_format($customerLifetimeSpend, 2) }}
+                                {{ __('Lifetime Spend') }}: ₹{{ number_format($customerLifetimeSpend, 2) }}
                             </div>
                         </div>
                     </div>
 
                     <div class="mt-4 space-y-2 border-t border-gray-100 pt-3 text-xs text-gray-600 dark:border-white/10 dark:text-gray-300">
                         <div>
-                            <span class="font-semibold">Mobile:</span>
+                            <span class="font-semibold">{{ __('Mobile:') }}</span>
                             <a href="tel:{{ $customerMobile }}" class="text-primary-600 hover:underline">{{ $customerMobile }}</a>
                         </div>
                         <div>
-                            <span class="font-semibold">Address:</span>
-                            {{ collect([$snap['address_line'] ?? null, $snap['landmark'] ?? null, $snap['pincode'] ?? null])->filter()->implode(', ') ?: 'Self-Pickup at Hub' }}
+                            <span class="font-semibold">{{ __('Address:') }}</span>
+                            {{ collect([$snap['address_line'] ?? null, $snap['landmark'] ?? null, $snap['pincode'] ?? null])->filter()->implode(', ') ?: __('Self-Pickup at Hub') }}
                         </div>
                         @if ($mapUrl)
                             <div class="pt-1">
                                 <x-filament::button size="xs" color="gray" tag="a" :href="$mapUrl" target="_blank">
-                                    Open in Google Maps
+                                    {{ __('Open in Google Maps') }}
                                 </x-filament::button>
                             </div>
                         @endif
@@ -332,26 +332,26 @@
                 {{-- Fulfillment & Assigned Delivery Boy Card --}}
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
                     <div class="mb-3 flex items-center justify-between">
-                        <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Fulfillment &amp; Routing</h3>
-                        <x-filament::badge color="gray">{{ ucfirst($order->fulfillment_type) }}</x-filament::badge>
+                        <h3 class="text-sm font-semibold text-gray-950 dark:text-white">{{ __('Fulfillment & Routing') }}</h3>
+                        <x-filament::badge color="gray">{{ __(ucfirst($order->fulfillment_type)) }}</x-filament::badge>
                     </div>
                     <div class="space-y-2 text-xs text-gray-600 dark:text-gray-300">
                         <div class="flex justify-between">
-                            <span>Scheduled Window</span>
+                            <span>{{ __('Scheduled Window') }}</span>
                             <span class="font-semibold text-gray-900 dark:text-white">{{ $order->delivery_slot }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span>Assignment Mode</span>
-                            <span class="font-semibold text-gray-900 dark:text-white">Manual Admin Assign</span>
+                            <span>{{ __('Assignment Mode') }}</span>
+                            <span class="font-semibold text-gray-900 dark:text-white">{{ __('Manual Admin Assign') }}</span>
                         </div>
                     </div>
 
                     <div class="mt-4 border-t border-gray-100 pt-3 dark:border-white/10">
                         <div class="mb-2 flex items-center justify-between">
-                            <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">Assigned Delivery Boy</span>
+                            <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ __('Assigned Delivery Boy') }}</span>
                             @if (! in_array($order->status, [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true) && (auth()->user()?->can('update', $order) ?? false))
                                 <button type="button" wire:click="mountAction('assignDriver')" class="text-xs font-semibold text-primary-600 hover:underline">
-                                    {{ $driver ? 'Change Rider' : 'Assign Rider' }}
+                                    {{ $driver ? __('Change Rider') : __('Assign Rider') }}
                                 </button>
                             @endif
                         </div>
@@ -363,15 +363,15 @@
                                 @endif
                                 <div class="min-w-0 flex-1">
                                     <div class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $driver->name }}</div>
-                                    <div class="text-xs text-gray-500">{{ $driver->mobile }} • {{ $driver->vehicle_number ?? 'Bike' }}</div>
+                                    <div class="text-xs text-gray-500">{{ $driver->mobile }} • {{ $driver->vehicle_number ?? __('Bike') }}</div>
                                 </div>
                                 <x-filament::badge :color="$driver->status === 'active' ? 'success' : 'gray'" size="sm">
-                                    {{ ucfirst(str_replace('_', ' ', $driver->status)) }}
+                                    {{ __(ucfirst(str_replace('_', ' ', $driver->status))) }}
                                 </x-filament::badge>
                             </div>
                         @else
                             <div class="rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-3 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/20 dark:text-amber-200">
-                                No rider assigned yet. Click <strong>Assign Rider</strong> above.
+                                {{ __('No rider assigned yet. Click Assign Rider above.') }}
                             </div>
                         @endif
                     </div>
@@ -380,23 +380,23 @@
                 {{-- Payment & Settlement Card --}}
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
                     <div class="mb-3 flex items-center justify-between">
-                        <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Payment &amp; Settlement</h3>
+                        <h3 class="text-sm font-semibold text-gray-950 dark:text-white">{{ __('Payment & Settlement') }}</h3>
                         <x-filament::badge :color="$order->payment_status === 'paid' ? 'success' : 'warning'">
-                            {{ ucfirst($order->payment_status) }}
+                            {{ __(ucfirst($order->payment_status)) }}
                         </x-filament::badge>
                     </div>
                     <div class="space-y-2 text-xs text-gray-600 dark:text-gray-300">
                         <div class="flex justify-between">
-                            <span>Method</span>
+                            <span>{{ __('Method') }}</span>
                             <span class="font-semibold uppercase text-gray-900 dark:text-white">{{ $order->payment_method }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span>{{ $order->payment_method === 'cod' && ! $order->cod_collected ? 'Amount to Collect' : 'Amount Settled' }}</span>
+                            <span>{{ $order->payment_method === 'cod' && ! $order->cod_collected ? __('Amount to Collect') : __('Amount Settled') }}</span>
                             <span class="font-bold text-gray-900 dark:text-white">₹{{ number_format((float) $order->grand_total, 2) }}</span>
                         </div>
                         @if ($order->failure_reason)
                             <div class="rounded-lg bg-red-50 p-2 text-red-700 dark:bg-red-950/30 dark:text-red-300">
-                                <strong>Delivery Issue:</strong> {{ $order->failure_reason }}
+                                <strong>{{ __('Delivery Issue:') }}</strong> {{ $order->failure_reason }}
                             </div>
                         @endif
                     </div>
@@ -404,17 +404,17 @@
                     @if ($order->payment_method === 'cod' && ! $order->cod_collected && $order->status !== Order::STATUS_CANCELLED && (auth()->user()?->can('update', $order) ?? false))
                         <div class="mt-4">
                             <x-filament::button size="sm" color="success" class="w-full" wire:click="markCodCollected">
-                                Mark COD as Collected (₹{{ number_format((float) $order->grand_total, 2) }})
+                                {{ __('Mark COD as Collected') }} (₹{{ number_format((float) $order->grand_total, 2) }})
                             </x-filament::button>
                         </div>
                     @endif
 
                     @if ($order->payments->isNotEmpty())
                         <div class="mt-4 space-y-1.5 border-t border-gray-100 pt-3 text-xs dark:border-white/10">
-                            <div class="font-semibold text-gray-500">Gateway Transactions</div>
+                            <div class="font-semibold text-gray-500">{{ __('Gateway Transactions') }}</div>
                             @foreach ($order->payments as $payment)
                                 <div class="flex justify-between text-gray-600 dark:text-gray-300">
-                                    <span>{{ strtoupper($payment->gateway) }} ({{ $payment->status }})</span>
+                                    <span>{{ strtoupper($payment->gateway) }} ({{ __($payment->status) }})</span>
                                     <span class="font-mono">{{ $payment->gateway_payment_id ?? $payment->gateway_order_id ?? '-' }}</span>
                                 </div>
                             @endforeach

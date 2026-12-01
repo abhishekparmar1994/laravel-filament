@@ -41,21 +41,21 @@ class SystemStatsOverview extends StatsOverviewWidget
         $dailySignups = array_values(UserGrowthChart::dailySignups(7));
 
         return [
-            Stat::make('Total Users', $metrics['totalUsers'])
-                ->description("{$metrics['verifiedUsers']} verified accounts")
+            Stat::make(__('Total Users'), $metrics['totalUsers'])
+                ->description(__(':count verified accounts', ['count' => $metrics['verifiedUsers']]))
                 ->descriptionIcon(Heroicon::OutlinedCheckBadge)
                 ->icon(Heroicon::OutlinedUsers)
                 ->chart($dailySignups)
                 ->color('primary')
                 ->url(UserResource::canViewAny() ? UserResource::getUrl() : null),
-            Stat::make('Active Roles', $metrics['totalRoles'])
-                ->description("{$metrics['assignedUsers']} users assigned")
+            Stat::make(__('Active Roles'), $metrics['totalRoles'])
+                ->description(__(':count users assigned', ['count' => $metrics['assignedUsers']]))
                 ->descriptionIcon(Heroicon::OutlinedUserGroup)
                 ->icon(Heroicon::OutlinedShieldCheck)
                 ->color('success')
                 ->url(RoleResource::canViewAny() ? RoleResource::getUrl() : null),
-            Stat::make('Permissions', $metrics['totalPermissions'])
-                ->description("Across {$metrics['permissionGroups']} groups")
+            Stat::make(__('Permissions'), $metrics['totalPermissions'])
+                ->description(__('Across :count groups', ['count' => $metrics['permissionGroups']]))
                 ->descriptionIcon(Heroicon::OutlinedSquares2x2)
                 ->icon(Heroicon::OutlinedKey)
                 ->color('info')

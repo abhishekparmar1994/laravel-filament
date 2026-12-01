@@ -33,22 +33,24 @@ class OrdersTable
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('order_number')
-                    ->label('Order #')
-                    ->description(fn (Order $record): string => "{$record->items_count} item(s) • {$record->delivery_slot}")
+                    ->label(__('Order #'))
+                    ->description(fn (Order $record): string => "{$record->items_count} • {$record->delivery_slot}")
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('customer.name')
-                    ->label('Customer')
+                    ->label(__('Customer'))
                     ->description(fn (Order $record): ?string => $record->customer?->mobile)
                     ->searchable(['customers.name', 'customers.mobile']),
                 TextColumn::make('delivery_date')
+                    ->label(__('Delivery Date'))
                     ->date()
                     ->sortable(),
                 TextColumn::make('deliveryBoy.name')
-                    ->label('Driver')
-                    ->placeholder('Unassigned')
+                    ->label(__('Driver'))
+                    ->placeholder(__('Unassigned'))
                     ->sortable(),
                 TextColumn::make('status')
+                    ->label(__('Status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         Order::STATUS_PENDING => 'gray',
@@ -61,10 +63,10 @@ class OrdersTable
                     })
                     ->sortable(),
                 TextColumn::make('payment_method')
-                    ->label('Method')
+                    ->label(__('Method'))
                     ->badge(),
                 TextColumn::make('payment_status')
-                    ->label('Payment')
+                    ->label(__('Payment'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'paid' => 'success',
@@ -72,63 +74,65 @@ class OrdersTable
                         default => 'warning',
                     }),
                 IconColumn::make('cod_collected')
-                    ->label('COD')
+                    ->label(__('COD'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('grand_total')
-                    ->label('Total')
+                    ->label(__('Total'))
                     ->money('INR')
                     ->sortable(),
             ])
             ->filters([
                 Filter::make('delivery_date')
                     ->form([
-                        DatePicker::make('date')->label('Delivery Date'),
+                        DatePicker::make('date')->label(__('Delivery Date')),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query->when(
                         $data['date'] ?? null,
                         fn (Builder $q, string $date): Builder => $q->whereDate('delivery_date', $date),
                     )),
                 SelectFilter::make('delivery_boy_id')
-                    ->label('Delivery Boy')
+                    ->label(__('Delivery Boy'))
                     ->relationship('deliveryBoy', 'name')
                     ->preload(),
                 Filter::make('unassigned')
-                    ->label('Unassigned Orders Only')
+                    ->label(__('Unassigned Orders Only'))
                     ->query(fn (Builder $query): Builder => $query
                         ->whereNull('delivery_boy_id')
                         ->where('fulfillment_type', 'delivery')
                         ->whereNotIn('status', [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED])),
                 SelectFilter::make('payment_method')
+                    ->label(__('Payment Method'))
                     ->options([
                         'cod' => 'COD',
                         'upi' => 'UPI',
-                        'online' => 'Online (Razorpay)',
+                        'online' => __('Online (Razorpay)'),
                     ]),
                 SelectFilter::make('payment_status')
+                    ->label(__('Payment Status'))
                     ->options([
-                        'pending' => 'Pending',
-                        'paid' => 'Paid',
-                        'failed' => 'Failed',
-                        'refunded' => 'Refunded',
+                        'pending' => __('Pending'),
+                        'paid' => __('Paid'),
+                        'failed' => __('Failed'),
+                        'refunded' => __('Refunded'),
                     ]),
             ])
             ->recordActions([
                 ViewAction::make(),
                 Action::make('printInvoice')
-                    ->label('Invoice')
+                    ->label(__('Invoice'))
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->color('gray')
                     ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
                     ->url(fn (Order $record): string => route('admin.orders.invoice', ['order' => $record]), shouldOpenInNewTab: true),
                 Action::make('printPackingSlip')
-                    ->label('Slip')
+                    ->label(__('Slip'))
                     ->icon(Heroicon::OutlinedTag)
                     ->color('gray')
                     ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
                     ->url(fn (Order $record): string => route('admin.orders.packing-slip', ['order' => $record]), shouldOpenInNewTab: true),
                 Action::make('confirm')
-                    ->label('Confirm')
+                    ->label(__('Confirm'))
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('info')
                     ->visible(fn (Order $record): bool => $record->status === Order::STATUS_PENDING && (auth()->user()?->can('update', $record) ?? false))
@@ -137,7 +141,7 @@ class OrdersTable
                         Notification::make()->title("Confirmed {$record->order_number}")->success()->send();
                     }),
                 Action::make('preparing')
-                    ->label('Mark Preparing')
+                    ->label(__('Mark Preparing'))
                     ->icon(Heroicon::OutlinedCube)
                     ->color('warning')
                     ->visible(fn (Order $record): bool => $record->status === Order::STATUS_CONFIRMED && (auth()->user()?->can('update', $record) ?? false))
@@ -146,12 +150,12 @@ class OrdersTable
                         Notification::make()->title("Marked {$record->order_number} preparing")->success()->send();
                     }),
                 Action::make('assignDriver')
-                    ->label('Assign Driver')
+                    ->label(__('Assign Driver'))
                     ->icon(Heroicon::OutlinedTruck)
                     ->visible(fn (Order $record): bool => ! in_array($record->status, [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true) && (auth()->user()?->can('update', $record) ?? false))
                     ->schema([
                         Select::make('delivery_boy_id')
-                            ->label('Delivery Boy')
+                            ->label(__('Delivery Boy'))
                             ->options(fn (): array => DeliveryBoy::query()->where('is_active', true)->pluck('name', 'id')->all())
                             ->default(fn (Order $record): ?int => $record->delivery_boy_id)
                             ->searchable()
@@ -163,23 +167,23 @@ class OrdersTable
                         Notification::make()->title("Assigned {$driver->name} to {$record->order_number}")->success()->send();
                     }),
                 Action::make('cancelOrder')
-                    ->label('Cancel')
+                    ->label(__('Cancel'))
                     ->icon(Heroicon::OutlinedXCircle)
                     ->color('danger')
                     ->requiresConfirmation()
                     ->visible(fn (Order $record): bool => ! in_array($record->status, [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED], true) && (auth()->user()?->can('cancel', $record) ?? false))
                     ->schema([
-                        TextInput::make('reason')->required()->maxLength(255),
+                        TextInput::make('reason')->label(__('Reason'))->required()->maxLength(255),
                     ])
                     ->action(function (Order $record, array $data): void {
                         app(OrderWorkflowService::class)->cancelOrder($record, (string) $data['reason']);
-                        Notification::make()->title("Cancelled {$record->order_number}")->success()->send();
+                        Notification::make()->title(__('Cancelled :order', ['order' => $record->order_number]))->success()->send();
                     }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('bulkMarkPreparing')
-                        ->label('Mark as Preparing')
+                        ->label(__('Mark as Preparing'))
                         ->icon(Heroicon::OutlinedCube)
                         ->color('warning')
                         ->visible(fn (): bool => auth()->user()?->hasPermission('orders.update') ?? false)
@@ -194,15 +198,15 @@ class OrdersTable
                                 }
                             }
 
-                            Notification::make()->title("Marked {$count} order(s) as preparing")->success()->send();
+                            Notification::make()->title(__('Marked :count order(s) as preparing', ['count' => $count]))->success()->send();
                         }),
                     BulkAction::make('bulkAssignDriver')
-                        ->label('Assign Delivery Boy')
+                        ->label(__('Assign Delivery Boy'))
                         ->icon(Heroicon::OutlinedTruck)
                         ->visible(fn (): bool => auth()->user()?->hasPermission('orders.update') ?? false)
                         ->schema([
                             Select::make('delivery_boy_id')
-                                ->label('Delivery Boy')
+                                ->label(__('Delivery Boy'))
                                 ->options(fn (): array => DeliveryBoy::query()->where('is_active', true)->pluck('name', 'id')->all())
                                 ->searchable()
                                 ->required(),
@@ -219,7 +223,7 @@ class OrdersTable
                                 }
                             }
 
-                            Notification::make()->title("Assigned {$driver->name} to {$count} order(s)")->success()->send();
+                            Notification::make()->title(__('Assigned :driver to :count order(s)', ['driver' => $driver->name, 'count' => $count]))->success()->send();
                         }),
                 ]),
             ]);
