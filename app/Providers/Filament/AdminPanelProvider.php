@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\ManageAppearance;
 use App\Http\Middleware\ApplyUserLocale;
 use App\Http\Middleware\ApplyUserTheme;
@@ -48,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
             ->font('Inter')
             ->serifFont('Lora')
             ->login()
-            ->profile()
+            ->profile(EditProfile::class, isSimple: false)
             ->passwordReset()
             ->emailVerification(isRequired: false)
             ->multiFactorAuthentication([

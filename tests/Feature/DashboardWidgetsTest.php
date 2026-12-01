@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Widgets\BusinessStatsOverview;
 use App\Filament\Widgets\LatestUsersTable;
+use App\Filament\Widgets\LowStockAlertsTable;
+use App\Filament\Widgets\RecentOrdersTable;
 use App\Filament\Widgets\SystemStatsOverview;
 use App\Filament\Widgets\UserGrowthChart;
 use App\Filament\Widgets\UsersByRoleChart;
@@ -68,5 +71,53 @@ class DashboardWidgetsTest extends TestCase
         $this->actingAs($user);
 
         $this->assertFalse(LatestUsersTable::canView());
+    }
+
+    public function test_dashboard_widgets_adapt_to_user_role(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $superAdminRole = Role::where('slug', 'super-admin')->firstOrFail();
+        $storeAdminRole = Role::where('slug', 'admin')->firstOrFail();
+
+        $superAdmin = User::factory()->create();
+        $superAdmin->roles()->attach($superAdminRole);
+
+        $storeAdmin = User::factory()->create();
+        $storeAdmin->roles()->attach($storeAdminRole);
+
+        // Super Admin sees both system RBAC and store operations widgets.
+        $this->actingAs($superAdmin);
+        $this->assertTrue(SystemStatsOverview::canView());
+        $this->assertTrue(UserGrowthChart::canView());
+        $this->assertTrue(UsersByRoleChart::canView());
+        $this->assertTrue(LatestUsersTable::canView());
+        $this->assertTrue(BusinessStatsOverview::canView());
+        $this->assertTrue(RecentOrdersTable::canView());
+        $this->assertTrue(LowStockAlertsTable::canView());
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee("Today's Orders")
+            ->assertSee('Total Users')
+            ->assertSee('Recent Orders');
+
+        // Store Admin sees business operations widgets only (no RBAC system widgets).
+        $this->actingAs($storeAdmin);
+        $this->assertFalse(SystemStatsOverview::canView());
+        $this->assertFalse(UserGrowthChart::canView());
+        $this->assertFalse(UsersByRoleChart::canView());
+        $this->assertFalse(LatestUsersTable::canView());
+        $this->assertTrue(BusinessStatsOverview::canView());
+        $this->assertTrue(RecentOrdersTable::canView());
+        $this->assertTrue(LowStockAlertsTable::canView());
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee("Today's Orders")
+            ->assertSee('Recent Orders')
+            ->assertSee('Low & Out-of-Stock Alerts')
+            ->assertDontSee('Total Users')
+            ->assertDontSee('Users by Role');
     }
 }

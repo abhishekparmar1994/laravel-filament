@@ -23,8 +23,6 @@
                         >
                             <option value="purchase">{{ __('Incoming Mandi Purchase (+kg)') }}</option>
                             <option value="wastage">{{ __('Wastage / Spoilage (-kg)') }}</option>
-                            <option value="manual_correction">{{ __('Manual Correction (+/- kg)') }}</option>
-                            <option value="close_day">{{ __('Close Day (-kg)') }}</option>
                         </select>
                     </div>
                     <div>

@@ -232,24 +232,41 @@ class AdvancedBoilerplateTest extends TestCase
     {
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee('balaji-auth-shell')
+            ->assertSee('balaji-auth-layout')
             ->assertSee('md:grid-cols-12')
-            ->assertSee('Terminal Portal')
-            ->assertSee('APMC Terminal Hub')
-            ->assertSee('256-bit Secured')
+            ->assertSee('Fresh Produce Operations, Simplified.')
+            ->assertSee('Admin Console')
+            ->assertSee('Secured Admin Access')
             ->assertSee('EN');
 
         $this->get('/admin/password-reset/request')
             ->assertOk()
-            ->assertSee('balaji-auth-shell')
-            ->assertSee('Admin Operations Access');
+            ->assertSee('balaji-auth-layout')
+            ->assertSee('Operations Management Portal');
 
         $this->post(route('admin.locale.update'), ['locale' => 'gu'])
             ->assertRedirect();
 
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee('ટર્મિનલ પોર્ટલ')
-            ->assertSee('256-બિટ સુરક્ષિત');
+            ->assertSee('એડમિન કન્સોલ')
+            ->assertSee('સુરક્ષિત એડમિન એક્સેસ');
+    }
+
+    public function test_profile_page_renders_inside_admin_panel_with_rebuilt_layout(): void
+    {
+        $admin = $this->createSuperAdmin();
+        $this->actingAs($admin);
+
+        $this->assertFalse(Filament::getPanel('admin')->isProfilePageSimple());
+
+        $this->get('/admin/profile')
+            ->assertOk()
+            ->assertSee('fi-sidebar')
+            ->assertSee('My Profile')
+            ->assertSee('Personal Information')
+            ->assertSee('Security &amp; Password', false)
+            ->assertSee('Account Details')
+            ->assertSee('Quick Links');
     }
 }

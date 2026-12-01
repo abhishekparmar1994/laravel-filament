@@ -105,6 +105,7 @@ class RolePermissionSeeder extends Seeder
             $permissionsBySlug['products.view'],
             $permissionsBySlug['products.create'],
             $permissionsBySlug['products.update'],
+            $permissionsBySlug['products.delete'],
             $permissionsBySlug['daily_prices.update'],
             $permissionsBySlug['stock.view'],
             $permissionsBySlug['stock.update'],

@@ -128,8 +128,6 @@ class ManageStock extends Page implements HasTable
                         'purchase' => __('Purchase'),
                         'order' => __('Order'),
                         'wastage' => __('Wastage'),
-                        'manual_correction' => __('Manual Correction'),
-                        'close_day' => __('Close Day'),
                     ]),
             ])
             ->emptyStateHeading(__('No stock movements recorded yet.'));
@@ -148,17 +146,16 @@ class ManageStock extends Page implements HasTable
         }
 
         $product = Product::query()->findOrFail((int) $this->productId);
-        $delta = (float) $this->quantityKg;
-
-        if (in_array($this->reason, ['wastage', 'close_day'], true) && $delta > 0) {
-            $delta = -$delta;
-        }
+        $reason = in_array($this->reason, ['purchase', 'wastage'], true) ? $this->reason : 'purchase';
+        $delta = $reason === 'wastage'
+            ? -abs((float) $this->quantityKg)
+            : abs((float) $this->quantityKg);
 
         try {
             $inventory->adjustStock(
                 product: $product,
                 deltaKg: $delta,
-                reason: $this->reason,
+                reason: $reason,
                 note: $this->note !== '' ? $this->note : null,
                 supplierCost: $this->supplierCost !== '' ? (float) $this->supplierCost : null,
                 userId: auth('web')->id(),

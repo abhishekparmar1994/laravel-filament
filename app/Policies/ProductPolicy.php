@@ -34,7 +34,17 @@ class ProductPolicy
         return $user->hasPermission('products.delete');
     }
 
+    public function deleteAny(User $user): bool
+    {
+        return $user->hasPermission('products.delete');
+    }
+
     public function restore(User $user, Product $product): bool
+    {
+        return $user->hasPermission('products.delete');
+    }
+
+    public function restoreAny(User $user): bool
     {
         return $user->hasPermission('products.delete');
     }
