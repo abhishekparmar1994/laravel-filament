@@ -127,16 +127,24 @@
     @apply text-gray-300 hover:bg-white/5 hover:text-white;
 }
 
+:root:not([data-theme]) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+:root[data-theme='default'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
 :root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     background-color: #2e7d32;
     color: #ffffff;
     box-shadow: 0 1px 3px rgba(13, 99, 27, 0.22);
 }
 
+:root:not([data-theme]).dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+:root[data-theme='default'].dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
 :root[data-theme='balaji'].dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     @apply bg-primary-600 text-white ring-1 ring-primary-400/20;
 }
 
+:root:not([data-theme]) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+:root:not([data-theme]) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+:root[data-theme='default'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+:root[data-theme='default'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
 :root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
 :root[data-theme='balaji'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
     color: #ffffff;
@@ -144,17 +152,23 @@
 }
 
 /* Primary Buttons matching Stitch (#2e7d32 solid, #0d631b hover, #ffffff text) */
+:root:not([data-theme]) .fi-btn.fi-color-primary:not(.fi-outlined),
+:root[data-theme='default'] .fi-btn.fi-color-primary:not(.fi-outlined),
 :root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined) {
     background-color: #2e7d32;
     color: #ffffff;
     box-shadow: 0 1px 2px rgba(13, 99, 27, 0.20);
 }
 
+:root:not([data-theme]) .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]),
+:root[data-theme='default'] .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]),
 :root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined):hover:not([disabled]) {
     background-color: #0d631b;
     color: #ffffff;
 }
 
+:root:not([data-theme]) .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon,
+:root[data-theme='default'] .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon,
 :root[data-theme='balaji'] .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon {
     color: #ffffff;
 }

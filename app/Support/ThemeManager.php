@@ -19,9 +19,21 @@ class ThemeManager
         return [
             'default' => [
                 'label' => 'Default Theme (Clean Filament)',
-                'description' => 'Standard Filament light canvas, crisp white cards, neutral Zinc surfaces, and blue accents.',
+                'description' => 'Standard Filament light canvas, crisp white cards, neutral Zinc surfaces, and signature Balaji green accents.',
                 'colors' => [
-                    'primary' => Color::Blue,
+                    'primary' => [
+                        50 => '#f2fbf2',
+                        100 => '#e8f5e9',
+                        200 => '#cbffc2',
+                        300 => '#a3f69c',
+                        400 => '#66bb6a',
+                        500 => '#2e7d32',
+                        600 => '#2e7d32',
+                        700 => '#0d631b',
+                        800 => '#1b5e20',
+                        900 => '#005312',
+                        950 => '#002204',
+                    ],
                     'gray' => Color::Zinc,
                 ],
             ],

@@ -10,10 +10,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Support\CsvSanitizer;
 use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -71,20 +69,7 @@ class ListOrders extends ListRecords
      */
     protected function getHeaderActions(): array
     {
-        return [
-            Action::make('exportProcurement')
-                ->label(__('Procurement CSV'))
-                ->icon(Heroicon::OutlinedArrowDownTray)
-                ->color('gray')
-                ->visible(fn (): bool => auth()->user()?->hasPermission('orders.print') ?? false)
-                ->schema([
-                    DatePicker::make('date')
-                        ->label(__('Delivery Date'))
-                        ->default(now()->toDateString())
-                        ->required(),
-                ])
-                ->action(fn (array $data): StreamedResponse => static::exportProcurementCsv((string) $data['date'])),
-        ];
+        return [];
     }
 
     /**

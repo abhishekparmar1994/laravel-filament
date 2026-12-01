@@ -32,7 +32,6 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Js;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -79,9 +78,15 @@ class AdminPanelProvider extends PanelProvider
                 function (): HtmlString {
                     $user = auth()->user();
                     $theme = ThemeManager::resolveForUser($user instanceof User ? $user : null);
+                    $escapedTheme = e($theme);
 
                     return new HtmlString(
-                        '<script>document.documentElement.dataset.theme = '.Js::from($theme).';</script>',
+                        '<meta name="balaji-theme" content="'.$escapedTheme.'">'.
+                        '<script>'.
+                        'const applyBalajiTheme=()=>{const m=document.querySelector(\'meta[name="balaji-theme"]\');if(m){document.documentElement.dataset.theme=m.content;}};'.
+                        'applyBalajiTheme();'.
+                        'if(!window.__balajiThemeNavHook){window.__balajiThemeNavHook=true;document.addEventListener("livewire:navigated",applyBalajiTheme);}'.
+                        '</script>',
                     );
                 },
             )
