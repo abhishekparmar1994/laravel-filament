@@ -66,41 +66,6 @@
             </x-filament::section>
         @endif
 
-        <x-filament::section heading="Recent Stock Ledger">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-white/10">
-                        <tr>
-                            <th class="py-2 pr-4">When</th>
-                            <th class="py-2 pr-4">Product</th>
-                            <th class="py-2 pr-4">Reason</th>
-                            <th class="py-2 pr-4">Delta (kg)</th>
-                            <th class="py-2 pr-4">Balance (kg)</th>
-                            <th class="py-2 pr-4">Cost (₹)</th>
-                            <th class="py-2">Note</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 dark:divide-white/10">
-                        @forelse ($this->getRecentMovements() as $movement)
-                            <tr>
-                                <td class="py-2.5 pr-4 text-xs text-gray-500">{{ $movement->created_at?->diffForHumans() }}</td>
-                                <td class="py-2.5 pr-4 font-medium">{{ $movement->product?->name_en }}</td>
-                                <td class="py-2.5 pr-4">
-                                    <x-filament::badge color="gray">{{ $movement->reason }}</x-filament::badge>
-                                </td>
-                                <td class="py-2.5 pr-4">{{ $movement->change_kg }}</td>
-                                <td class="py-2.5 pr-4">{{ $movement->balance_after ?? '-' }}</td>
-                                <td class="py-2.5 pr-4">{{ $movement->supplier_cost ? '₹'.$movement->supplier_cost : '-' }}</td>
-                                <td class="py-2.5 text-xs text-gray-500">{{ $movement->note ?? '-' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="py-4 text-center text-sm text-gray-500">No stock movements recorded yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </x-filament::section>
+        {{ $this->table }}
     </div>
 </x-filament-panels::page>

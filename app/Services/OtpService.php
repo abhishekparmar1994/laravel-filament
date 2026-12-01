@@ -24,11 +24,12 @@ class OtpService
     ) {}
 
     /**
-     * Generate and dispatch a 6-digit OTP code after enforcing resend cooldown.
+     * Generate and dispatch a numeric OTP code after enforcing resend cooldown.
      */
-    public function requestOtp(string $mobile, string $purpose = 'customer_login'): string
+    public function requestOtp(string $mobile, string $purpose = 'customer_login', int $digits = 6): string
     {
         $normalized = $this->normalizeMobile($mobile);
+        $digits = max(4, min(8, $digits));
 
         $recentExists = OtpCode::query()
             ->where('mobile', $normalized)
@@ -48,7 +49,9 @@ class OtpService
             ->whereNull('verified_at')
             ->update(['expires_at' => now()->subSecond()]);
 
-        $plainCode = (string) random_int(100000, 999999);
+        $min = 10 ** ($digits - 1);
+        $max = (10 ** $digits) - 1;
+        $plainCode = (string) random_int($min, $max);
 
         OtpCode::query()->create([
             'mobile' => $normalized,

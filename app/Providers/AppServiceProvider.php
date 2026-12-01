@@ -11,6 +11,7 @@ use App\Support\ImpersonationManager;
 use App\Support\JwtCookieFactory;
 use App\Support\JwtService;
 use App\Support\SystemNotifier;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -48,6 +49,16 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRateLimiters();
         $this->registerAuthorizationGate();
         $this->registerAuthEventListeners();
+        $this->configureFilamentTables();
+    }
+
+    private function configureFilamentTables(): void
+    {
+        Table::configureUsing(function (Table $table): void {
+            $table
+                ->defaultPaginationPageOption(10)
+                ->paginationPageOptions([10, 25, 50, 100]);
+        });
     }
 
     private function registerJwtGuard(): void

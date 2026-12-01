@@ -30,14 +30,14 @@ class PerformanceCacheTest extends TestCase
         Setting::setValue('site_name', 'Fast Admin');
 
         // Warm caches once.
-        $this->assertTrue($user->hasPermission('users.view_any'));
+        $this->assertTrue($user->hasPermission('products.view_any'));
         $this->assertSame('Fast Admin', Setting::getValue('site_name'));
 
         DB::flushQueryLog();
         DB::enableQueryLog();
 
         $this->assertTrue($user->hasRole('admin'));
-        $this->assertTrue($user->hasPermission('users.create'));
+        $this->assertTrue($user->hasPermission('orders.create'));
         $this->assertFalse($user->hasPermission('settings.manage'));
         $this->assertSame('Fast Admin', Setting::getValue('site_name'));
 

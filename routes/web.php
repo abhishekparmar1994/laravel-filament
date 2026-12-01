@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderDocumentController;
 use App\Support\ImpersonationManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -22,8 +23,13 @@ Route::middleware($swaggerMiddleware)->group(function (): void {
     })->name('swagger.spec');
 });
 
-Route::post('/admin/impersonation/stop', function (): RedirectResponse {
-    ImpersonationManager::stop();
+Route::middleware(['web', 'auth'])->group(function (): void {
+    Route::get('/admin/orders/{order}/invoice', [OrderDocumentController::class, 'invoice'])->name('admin.orders.invoice');
+    Route::get('/admin/orders/{order}/packing-slip', [OrderDocumentController::class, 'packingSlip'])->name('admin.orders.packing-slip');
 
-    return redirect('/admin');
-})->middleware(['web', 'auth'])->name('impersonation.stop');
+    Route::post('/admin/impersonation/stop', function (): RedirectResponse {
+        ImpersonationManager::stop();
+
+        return redirect('/admin');
+    })->name('impersonation.stop');
+});

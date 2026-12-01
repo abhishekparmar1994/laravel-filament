@@ -29,14 +29,16 @@ class OrderController extends Controller
         $driver = $request->user('driver_jwt');
         $date = $request->query('date', now()->toDateString());
         $status = $request->query('status');
-        $slotId = $request->query('slot_id');
+
+        $statuses = is_string($status) && $status !== ''
+            ? array_values(array_filter(array_map('trim', explode(',', $status))))
+            : [];
 
         $orders = Order::query()
-            ->with(['customer', 'deliveryArea', 'items'])
+            ->with(['customer', 'items'])
             ->where('delivery_boy_id', $driver->id)
             ->when($date !== 'all' && is_string($date) && $date !== '', fn ($q) => $q->whereDate('delivery_date', $date))
-            ->when(is_string($status) && $status !== '', fn ($q) => $q->where('status', $status))
-            ->when(is_numeric($slotId), fn ($q) => $q->where('delivery_slot_id', (int) $slotId))
+            ->when($statuses !== [], fn ($q) => count($statuses) === 1 ? $q->where('status', $statuses[0]) : $q->whereIn('status', $statuses))
             ->orderBy('id')
             ->paginate(25);
 
@@ -49,7 +51,7 @@ class OrderController extends Controller
         $driver = $request->user('driver_jwt');
         $this->ensureAssignedToDriver($order, $driver);
 
-        $order->load(['customer', 'deliveryArea', 'items.product']);
+        $order->load(['customer', 'items.product']);
 
         return ApiResponse::ok(new DriverOrderResource($order));
     }
@@ -61,7 +63,7 @@ class OrderController extends Controller
         $this->ensureAssignedToDriver($order, $driver);
 
         $updated = $this->workflow->transitionStatus($order, Order::STATUS_OUT_FOR_DELIVERY, "Out for delivery by {$driver->name}");
-        $updated->load(['customer', 'deliveryArea', 'items']);
+        $updated->load(['customer', 'items']);
 
         return ApiResponse::ok(new DriverOrderResource($updated), 'Delivery started.');
     }
@@ -81,7 +83,7 @@ class OrderController extends Controller
             collectedAmount: isset($validated['collected_amount']) ? (float) $validated['collected_amount'] : null,
         );
 
-        $delivered->load(['customer', 'deliveryArea', 'items']);
+        $delivered->load(['customer', 'items']);
 
         return ApiResponse::ok(new DriverOrderResource($delivered), 'Order marked delivered.');
     }
@@ -105,13 +107,17 @@ class OrderController extends Controller
             'timeline' => $timeline,
         ])->save();
 
+        if ($request->boolean('cancel_order')) {
+            $order = $this->workflow->cancelOrder($order, $reason);
+        }
+
         SystemNotifier::notifyAdmins(
             "Delivery Attempt Failed: {$order->order_number}",
             "{$driver->name} reported: {$reason}",
             'warning',
         );
 
-        return ApiResponse::ok(new DriverOrderResource($order->load(['customer', 'deliveryArea', 'items'])), 'Delivery failure logged.');
+        return ApiResponse::ok(new DriverOrderResource($order->load(['customer', 'items'])), 'Delivery failure logged.');
     }
 
     private function ensureAssignedToDriver(Order $order, DeliveryBoy $driver): void

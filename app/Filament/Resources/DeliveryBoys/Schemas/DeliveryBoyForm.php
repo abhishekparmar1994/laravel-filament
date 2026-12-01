@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\DeliveryBoys\Schemas;
 
-use App\Models\DeliveryArea;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -49,12 +48,6 @@ class DeliveryBoyForm
                         TextInput::make('vehicle_number')
                             ->placeholder('GJ-01-AB-1234')
                             ->maxLength(30),
-                        Select::make('assigned_area_ids')
-                            ->label('Assigned Areas')
-                            ->multiple()
-                            ->options(fn (): array => DeliveryArea::query()->orderBy('name')->pluck('name', 'id')->all())
-                            ->searchable()
-                            ->columnSpanFull(),
                         Toggle::make('is_active')
                             ->label('Account Active')
                             ->default(true),

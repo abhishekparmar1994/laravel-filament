@@ -148,6 +148,7 @@ class Phase1SecurityAndJwtTest extends TestCase
 
         $adminResponse = $middleware->handle(Request::create('/admin'), fn (): Response => response('ok'));
         $this->assertStringContainsString("frame-ancestors 'self'", (string) $adminResponse->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString("worker-src 'self' blob:", (string) $adminResponse->headers->get('Content-Security-Policy'));
 
         $this->assertSame("'=CMD()", CsvSanitizer::cell('=CMD()'));
         $this->assertSame("'+1+1", CsvSanitizer::cell('+1+1'));

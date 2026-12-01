@@ -11,15 +11,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'order_number',
     'customer_id',
-    'delivery_area_id',
     'delivery_boy_id',
-    'delivery_slot_id',
-    'coupon_id',
     'delivery_date',
     'delivery_slot',
     'fulfillment_type',
@@ -28,7 +24,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'payment_status',
     'cod_collected',
     'subtotal',
-    'coupon_code',
     'discount_amount',
     'delivery_fee',
     'grand_total',
@@ -80,24 +75,9 @@ class Order extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    public function deliveryArea(): BelongsTo
-    {
-        return $this->belongsTo(DeliveryArea::class, 'delivery_area_id');
-    }
-
     public function deliveryBoy(): BelongsTo
     {
         return $this->belongsTo(DeliveryBoy::class, 'delivery_boy_id');
-    }
-
-    public function deliverySlotRelation(): BelongsTo
-    {
-        return $this->belongsTo(DeliverySlot::class, 'delivery_slot_id');
-    }
-
-    public function coupon(): BelongsTo
-    {
-        return $this->belongsTo(Coupon::class);
     }
 
     public function items(): HasMany
@@ -113,10 +93,5 @@ class Order extends Model
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
-    }
-
-    public function couponRedemption(): HasOne
-    {
-        return $this->hasOne(CouponRedemption::class);
     }
 }

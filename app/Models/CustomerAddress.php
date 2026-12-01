@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'mobile',
     'address_line',
     'landmark',
-    'area_id',
     'pincode',
     'latitude',
     'longitude',
@@ -43,10 +42,5 @@ class CustomerAddress extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
-    }
-
-    public function area(): BelongsTo
-    {
-        return $this->belongsTo(DeliveryArea::class, 'area_id');
     }
 }

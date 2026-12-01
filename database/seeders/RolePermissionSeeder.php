@@ -67,9 +67,6 @@ class RolePermissionSeeder extends Seeder
 
             ['name' => 'View Delivery Boys', 'slug' => 'delivery_boys.view_any', 'group' => 'operations'],
             ['name' => 'Manage Delivery Boys', 'slug' => 'delivery_boys.manage', 'group' => 'operations'],
-            ['name' => 'Manage Delivery Areas', 'slug' => 'delivery_areas.manage', 'group' => 'operations'],
-            ['name' => 'Manage Delivery Slots', 'slug' => 'delivery_slots.manage', 'group' => 'operations'],
-            ['name' => 'Manage Coupons', 'slug' => 'coupons.manage', 'group' => 'growth'],
             ['name' => 'Verify Cash Settlements', 'slug' => 'cash_settlements.verify', 'group' => 'operations'],
             ['name' => 'View Sales Reports', 'slug' => 'reports.view', 'group' => 'reports'],
 
@@ -122,9 +119,6 @@ class RolePermissionSeeder extends Seeder
             $permissionsBySlug['customers.block'],
             $permissionsBySlug['delivery_boys.view_any'],
             $permissionsBySlug['delivery_boys.manage'],
-            $permissionsBySlug['delivery_areas.manage'],
-            $permissionsBySlug['delivery_slots.manage'],
-            $permissionsBySlug['coupons.manage'],
             $permissionsBySlug['cash_settlements.verify'],
             $permissionsBySlug['reports.view'],
         ]);
@@ -181,9 +175,8 @@ class RolePermissionSeeder extends Seeder
 
         $this->seedOperationalSettings();
 
-        if (Schema::hasTable('delivery_slots')) {
-            $this->call(DeliverySlotSeeder::class);
-        }
+        // Ensure deprecated feature permissions are removed if present from earlier seed runs.
+        Permission::query()->whereIn('slug', ['coupons.manage', 'delivery_areas.manage', 'delivery_slots.manage'])->delete();
 
         PermissionCache::flush();
         DashboardCache::flush();

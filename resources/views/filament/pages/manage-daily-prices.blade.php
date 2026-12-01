@@ -54,13 +54,21 @@
                                 $yesterday = (float) $product->yesterday_price_per_kg;
                                 $todayVal = (float) ($prices[$product->id]['today_price'] ?? $product->base_price_per_kg);
                                 $pct = $yesterday > 0 ? round((($todayVal - $yesterday) / $yesterday) * 100, 1) : 0;
+                                $thumb = \App\Support\MediaUrl::resolve($product->image_url);
                             @endphp
                             <tr>
                                 <td class="py-3 pr-4">
-                                    <div class="font-medium text-gray-950 dark:text-white">{{ $product->name_en }}</div>
-                                    @if ($product->name_local)
-                                        <div class="text-xs text-gray-500">{{ $product->name_local }}</div>
-                                    @endif
+                                    <div class="flex items-center gap-3">
+                                        @if ($thumb)
+                                            <img src="{{ $thumb }}" alt="{{ $product->name_en }}" class="h-10 w-10 shrink-0 rounded-xl object-cover border border-gray-200 dark:border-white/10" />
+                                        @endif
+                                        <div>
+                                            <div class="font-medium text-gray-950 dark:text-white">{{ $product->name_en }}</div>
+                                            @if ($product->name_local)
+                                                <div class="text-xs text-gray-500">{{ $product->name_local }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="py-3 pr-4 text-xs text-gray-500">{{ $product->category?->name }}</td>
                                 <td class="py-3 pr-4 text-gray-600 dark:text-gray-300">₹{{ number_format($yesterday, 2) }}</td>
@@ -91,9 +99,12 @@
                 </table>
             </div>
 
-            <div class="mt-4 flex justify-end">
+            <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
+                <x-filament::button color="gray" wire:click="copyYesterdayRates">
+                    Copy Yesterday's Rates
+                </x-filament::button>
                 <x-filament::button wire:click="savePrices">
-                    Save Daily Prices & Recalculate Packs
+                    Save Daily Prices &amp; Recalculate Packs
                 </x-filament::button>
             </div>
         </x-filament::section>

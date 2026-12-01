@@ -5,13 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\CashSettlement;
-use App\Models\Coupon;
-use App\Models\CouponRedemption;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
-use App\Models\DeliveryArea;
 use App\Models\DeliveryBoy;
-use App\Models\DeliverySlot;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -49,17 +45,14 @@ class OrderWorkflowService
     ) {}
 
     /**
-     * Place an order atomically with server-side pricing, stock reservation, and optional coupon redemption.
+     * Place an order atomically with server-side pricing and stock reservation.
      *
      * @param  array{
      *   items: array<int, array{product_id: int, weight_option_id: int, quantity: int}>,
      *   delivery_date: string,
-     *   delivery_slot_id?: int|null,
      *   fulfillment_type?: string,
      *   payment_method: string,
      *   address_id?: int|null,
-     *   delivery_area_id?: int|null,
-     *   coupon_code?: string|null,
      *   customer_notes?: string|null
      * }  $payload
      */
@@ -85,19 +78,16 @@ class OrderWorkflowService
             throw new DomainException('Online payment is currently disabled.');
         }
 
-        $slot = $this->resolveActiveSlot($payload['delivery_slot_id'] ?? null, (string) $payload['delivery_date']);
-        [$area, $addressSnapshot] = $this->resolveDeliveryLocation($customer, $fulfillmentType, $payload);
+        $fixedSlot = (string) Setting::getValue('default_delivery_slot', '8:00 AM - 12:00 PM');
+        $addressSnapshot = $this->resolveDeliveryLocation($customer, $fulfillmentType, $payload);
         $resolvedItems = $this->resolveItems($payload['items']);
 
         $totals = $this->pricing->calculateTotals(
             items: $resolvedItems,
-            customer: $customer,
-            area: $area,
-            couponCode: $payload['coupon_code'] ?? null,
             fulfillmentType: $fulfillmentType,
         );
 
-        $order = DB::transaction(function () use ($customer, $payload, $fulfillmentType, $paymentMethod, $slot, $area, $addressSnapshot, $resolvedItems, $totals): Order {
+        $order = DB::transaction(function () use ($customer, $payload, $fulfillmentType, $paymentMethod, $fixedSlot, $addressSnapshot, $resolvedItems, $totals): Order {
             $isCod = $paymentMethod === 'cod';
             $initialStatus = ($isCod && Setting::getValue('auto_confirm_cod', '1') === '1')
                 ? Order::STATUS_CONFIRMED
@@ -105,26 +95,18 @@ class OrderWorkflowService
 
             $timeline = [$initialStatus.'_at' => now()->toDateTimeString()];
 
-            $defaultDriverId = ($fulfillmentType === 'delivery' && $area?->assignedDeliveryBoy?->isAvailableForDispatch())
-                ? $area->assigned_delivery_boy_id
-                : null;
-
             $order = Order::query()->create([
                 'order_number' => $this->generateOrderNumber(),
                 'customer_id' => $customer->id,
-                'delivery_area_id' => $area?->id,
-                'delivery_boy_id' => $defaultDriverId,
-                'delivery_slot_id' => $slot->id,
-                'coupon_id' => $totals['coupon']?->id,
+                'delivery_boy_id' => null,
                 'delivery_date' => $payload['delivery_date'],
-                'delivery_slot' => $slot->label,
+                'delivery_slot' => $fixedSlot,
                 'fulfillment_type' => $fulfillmentType,
                 'status' => $initialStatus,
                 'payment_method' => $paymentMethod,
                 'payment_status' => 'pending',
                 'cod_collected' => false,
                 'subtotal' => $totals['subtotal'],
-                'coupon_code' => $totals['coupon']?->code,
                 'discount_amount' => $totals['discount_amount'],
                 'delivery_fee' => $totals['delivery_fee'],
                 'grand_total' => $totals['grand_total'],
@@ -151,15 +133,6 @@ class OrderWorkflowService
 
             $this->inventory->reserveForOrder($order, $resolvedItems);
 
-            if ($totals['coupon'] instanceof Coupon && $totals['discount_amount'] > 0) {
-                CouponRedemption::query()->create([
-                    'coupon_id' => $totals['coupon']->id,
-                    'customer_id' => $customer->id,
-                    'order_id' => $order->id,
-                    'discount_amount' => $totals['discount_amount'],
-                ]);
-            }
-
             return $order;
         });
 
@@ -171,7 +144,7 @@ class OrderWorkflowService
             order: $order,
         );
 
-        return $order->load(['items', 'deliveryArea', 'deliveryBoy']);
+        return $order->load(['items', 'deliveryBoy']);
     }
 
     /**
@@ -369,39 +342,14 @@ class OrderWorkflowService
         return $count;
     }
 
-    private function resolveActiveSlot(?int $slotId, string $deliveryDate): DeliverySlot
-    {
-        $slot = $slotId !== null
-            ? DeliverySlot::query()->where('id', $slotId)->where('is_active', true)->first()
-            : DeliverySlot::query()->where('is_active', true)->orderBy('sort_order')->first();
-
-        if (! $slot instanceof DeliverySlot) {
-            throw new DomainException('Selected delivery slot is unavailable.');
-        }
-
-        if ($slot->max_orders !== null) {
-            $currentSlotOrders = Order::query()
-                ->where('delivery_slot_id', $slot->id)
-                ->whereDate('delivery_date', $deliveryDate)
-                ->where('status', '!=', Order::STATUS_CANCELLED)
-                ->count();
-
-            if ($currentSlotOrders >= $slot->max_orders) {
-                throw new DomainException('Selected delivery slot is full for this date.');
-            }
-        }
-
-        return $slot;
-    }
-
     /**
      * @param  array<string, mixed>  $payload
-     * @return array{0: ?DeliveryArea, 1: array<string, mixed>|null}
+     * @return array<string, mixed>|null
      */
-    private function resolveDeliveryLocation(Customer $customer, string $fulfillmentType, array $payload): array
+    private function resolveDeliveryLocation(Customer $customer, string $fulfillmentType, array $payload): ?array
     {
         if ($fulfillmentType === 'pickup') {
-            return [null, ['type' => 'pickup']];
+            return ['type' => 'pickup'];
         }
 
         $address = null;
@@ -415,39 +363,33 @@ class OrderWorkflowService
             if (! $address instanceof CustomerAddress) {
                 throw new DomainException('Selected delivery address was not found.');
             }
+        } else {
+            $address = $customer->addresses()->orderByDesc('is_default')->latest('id')->first();
         }
 
-        $areaId = $payload['delivery_area_id'] ?? $address?->area_id ?? $customer->area_id;
-        $area = $areaId !== null
-            ? DeliveryArea::query()->whereKey((int) $areaId)->where('is_active', true)->first()
-            : null;
-
-        if (! $area instanceof DeliveryArea) {
-            throw new DomainException('Delivery is not available for the selected area.');
-        }
-
-        $snapshot = $address instanceof CustomerAddress
-            ? [
+        if ($address instanceof CustomerAddress) {
+            return [
                 'label' => $address->label,
                 'recipient_name' => $address->recipient_name ?? $customer->name,
                 'mobile' => $address->mobile ?? $customer->mobile,
                 'address_line' => $address->address_line,
                 'landmark' => $address->landmark,
                 'pincode' => $address->pincode,
-                'area_name' => $area->name,
                 'latitude' => $address->latitude,
                 'longitude' => $address->longitude,
-            ]
-            : [
-                'recipient_name' => $customer->name,
-                'mobile' => $customer->mobile,
-                'address_line' => $customer->address,
-                'landmark' => $customer->landmark,
-                'pincode' => $area->pincode,
-                'area_name' => $area->name,
             ];
+        }
 
-        return [$area, $snapshot];
+        if (blank($customer->address)) {
+            throw new DomainException('Please save or select a delivery address before placing your order.');
+        }
+
+        return [
+            'recipient_name' => $customer->name,
+            'mobile' => $customer->mobile,
+            'address_line' => $customer->address,
+            'landmark' => $customer->landmark,
+        ];
     }
 
     /**

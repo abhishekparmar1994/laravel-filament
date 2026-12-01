@@ -24,7 +24,6 @@ class CustomerResource extends JsonResource
             'mobile' => $this->mobile,
             'email' => $this->email,
             'status' => $this->status,
-            'area_id' => $this->area_id,
             'addresses' => CustomerAddressResource::collection($this->whenLoaded('addresses')),
         ];
     }

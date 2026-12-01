@@ -8,7 +8,6 @@ use App\Models\Concerns\LogsModelActivity;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,7 +18,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
     'email',
     'address',
     'landmark',
-    'area_id',
     'status',
     'fcm_token',
     'last_login_at',
@@ -40,11 +38,6 @@ class Customer extends Authenticatable
         ];
     }
 
-    public function area(): BelongsTo
-    {
-        return $this->belongsTo(DeliveryArea::class, 'area_id');
-    }
-
     public function addresses(): HasMany
     {
         return $this->hasMany(CustomerAddress::class);
@@ -53,11 +46,6 @@ class Customer extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
-    }
-
-    public function couponRedemptions(): HasMany
-    {
-        return $this->hasMany(CouponRedemption::class);
     }
 
     public function refreshTokens(): MorphMany

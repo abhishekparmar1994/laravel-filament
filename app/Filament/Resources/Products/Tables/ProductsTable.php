@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Products\Tables;
 
 use App\Models\Product;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -20,6 +23,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class ProductsTable
 {
@@ -39,6 +43,10 @@ class ProductsTable
                 TextColumn::make('category.name')
                     ->badge()
                     ->sortable(),
+                TextColumn::make('weightOptions.weight_label')
+                    ->label('Pack Options')
+                    ->badge()
+                    ->color('gray'),
                 TextColumn::make('base_price_per_kg')
                     ->label('Price / kg')
                     ->money('INR')
@@ -70,6 +78,8 @@ class ProductsTable
                     ->preload(),
                 TernaryFilter::make('is_active')
                     ->label('Active Status'),
+                TernaryFilter::make('is_featured')
+                    ->label('Featured'),
                 Filter::make('low_stock')
                     ->label('Low / Out of Stock')
                     ->query(fn (Builder $query): Builder => $query->whereColumn('current_stock', '<=', 'low_stock_threshold')),
@@ -82,6 +92,23 @@ class ProductsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('bulkActivate')
+                        ->label('Set Active')
+                        ->icon(Heroicon::OutlinedEye)
+                        ->visible(fn (): bool => auth()->user()?->hasPermission('products.update') ?? false)
+                        ->action(function (Collection $records): void {
+                            $records->each(fn (Product $product) => $product->forceFill(['is_active' => true])->save());
+                            Notification::make()->title("Activated {$records->count()} product(s)")->success()->send();
+                        }),
+                    BulkAction::make('bulkDeactivate')
+                        ->label('Deactivate')
+                        ->icon(Heroicon::OutlinedEyeSlash)
+                        ->color('warning')
+                        ->visible(fn (): bool => auth()->user()?->hasPermission('products.update') ?? false)
+                        ->action(function (Collection $records): void {
+                            $records->each(fn (Product $product) => $product->forceFill(['is_active' => false])->save());
+                            Notification::make()->title("Deactivated {$records->count()} product(s)")->success()->send();
+                        }),
                     DeleteBulkAction::make(),
                     RestoreBulkAction::make(),
                 ]),

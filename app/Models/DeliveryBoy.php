@@ -46,11 +46,6 @@ class DeliveryBoy extends Authenticatable
         ];
     }
 
-    public function deliveryAreas(): HasMany
-    {
-        return $this->hasMany(DeliveryArea::class, 'assigned_delivery_boy_id');
-    }
-
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'delivery_boy_id');

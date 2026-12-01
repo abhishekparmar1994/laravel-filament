@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Api\V1\Customer;
+namespace App\Http\Requests\Api\V1\Driver;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class ValidateCouponRequest extends FormRequest
+class VerifyResetOtpRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -19,8 +19,8 @@ class ValidateCouponRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => ['required', 'string', 'max:50'],
-            'subtotal' => ['required', 'numeric', 'min:0'],
+            'mobile' => ['required', 'string', 'max:20'],
+            'otp' => ['required', 'string', 'digits:4'],
         ];
     }
 }

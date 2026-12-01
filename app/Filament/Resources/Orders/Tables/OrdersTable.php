@@ -29,20 +29,18 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withCount('items'))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('order_number')
                     ->label('Order #')
+                    ->description(fn (Order $record): string => "{$record->items_count} item(s) • {$record->delivery_slot}")
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('customer.name')
                     ->label('Customer')
                     ->description(fn (Order $record): ?string => $record->customer?->mobile)
                     ->searchable(['customers.name', 'customers.mobile']),
-                TextColumn::make('deliveryArea.name')
-                    ->label('Area')
-                    ->placeholder('Pickup')
-                    ->sortable(),
                 TextColumn::make('delivery_date')
                     ->date()
                     ->sortable(),
@@ -95,6 +93,12 @@ class OrdersTable
                     ->label('Delivery Boy')
                     ->relationship('deliveryBoy', 'name')
                     ->preload(),
+                Filter::make('unassigned')
+                    ->label('Unassigned Orders Only')
+                    ->query(fn (Builder $query): Builder => $query
+                        ->whereNull('delivery_boy_id')
+                        ->where('fulfillment_type', 'delivery')
+                        ->whereNotIn('status', [Order::STATUS_DELIVERED, Order::STATUS_CANCELLED])),
                 SelectFilter::make('payment_method')
                     ->options([
                         'cod' => 'COD',
@@ -111,6 +115,18 @@ class OrdersTable
             ])
             ->recordActions([
                 ViewAction::make(),
+                Action::make('printInvoice')
+                    ->label('Invoice')
+                    ->icon(Heroicon::OutlinedDocumentText)
+                    ->color('gray')
+                    ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
+                    ->url(fn (Order $record): string => route('admin.orders.invoice', ['order' => $record]), shouldOpenInNewTab: true),
+                Action::make('printPackingSlip')
+                    ->label('Slip')
+                    ->icon(Heroicon::OutlinedTag)
+                    ->color('gray')
+                    ->visible(fn (Order $record): bool => auth()->user()?->hasPermission('orders.print') || (auth()->user()?->can('view', $record) ?? false))
+                    ->url(fn (Order $record): string => route('admin.orders.packing-slip', ['order' => $record]), shouldOpenInNewTab: true),
                 Action::make('confirm')
                     ->label('Confirm')
                     ->icon(Heroicon::OutlinedCheckCircle)
@@ -137,7 +153,7 @@ class OrdersTable
                         Select::make('delivery_boy_id')
                             ->label('Delivery Boy')
                             ->options(fn (): array => DeliveryBoy::query()->where('is_active', true)->pluck('name', 'id')->all())
-                            ->default(fn (Order $record): ?int => $record->delivery_boy_id ?? $record->deliveryArea?->assigned_delivery_boy_id)
+                            ->default(fn (Order $record): ?int => $record->delivery_boy_id)
                             ->searchable()
                             ->required(),
                     ])
@@ -162,6 +178,24 @@ class OrdersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('bulkMarkPreparing')
+                        ->label('Mark as Preparing')
+                        ->icon(Heroicon::OutlinedCube)
+                        ->color('warning')
+                        ->visible(fn (): bool => auth()->user()?->hasPermission('orders.update') ?? false)
+                        ->action(function (Collection $records): void {
+                            $workflow = app(OrderWorkflowService::class);
+                            $count = 0;
+
+                            foreach ($records as $record) {
+                                if ($record instanceof Order && $record->status === Order::STATUS_CONFIRMED) {
+                                    $workflow->transitionStatus($record, Order::STATUS_PREPARING);
+                                    $count++;
+                                }
+                            }
+
+                            Notification::make()->title("Marked {$count} order(s) as preparing")->success()->send();
+                        }),
                     BulkAction::make('bulkAssignDriver')
                         ->label('Assign Delivery Boy')
                         ->icon(Heroicon::OutlinedTruck)

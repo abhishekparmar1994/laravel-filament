@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
-use App\Models\DeliveryArea;
 use App\Models\DeliveryBoy;
-use App\Models\DeliverySlot;
 use App\Models\Order;
 use App\Models\OtpCode;
 use App\Models\Payment;
@@ -48,56 +45,15 @@ class Phase5CustomerApiTest extends TestCase
         Setting::setValue('online_payment_enabled', '1');
         Setting::setValue('default_delivery_fee', '20');
         Setting::setValue('free_delivery_above', '500');
+        Setting::setValue('default_delivery_slot', '8:00 AM - 12:00 PM');
         Config::set('services.razorpay.key_id', 'rzp_test_123456');
-
-        DeliverySlot::factory()->create([
-            'name' => 'morning',
-            'label' => 'Morning (7 AM - 10 AM)',
-            'is_active' => true,
-            'sort_order' => 1,
-        ]);
-
-        DeliveryArea::factory()->create([
-            'name' => 'Bopal',
-            'city' => 'Ahmedabad',
-            'pincode' => '380058',
-            'delivery_fee' => 25.00,
-            'free_delivery_above' => 399.00,
-            'is_active' => true,
-        ]);
-        DeliveryArea::factory()->create([
-            'name' => 'South Bopal',
-            'city' => 'Ahmedabad',
-            'pincode' => '380058',
-            'delivery_fee' => null,
-            'free_delivery_above' => null,
-            'is_active' => true,
-        ]);
-        DeliveryArea::factory()->create([
-            'name' => 'Inactive Area',
-            'pincode' => '380058',
-            'is_active' => false,
-        ]);
 
         $configResponse = $this->getJson('/api/v1/app/config');
         $configResponse->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.business_name', 'Balaji Fresh')
-            ->assertJsonPath('data.razorpay_key_id', 'rzp_test_123456')
-            ->assertJsonCount(1, 'data.delivery_slots');
-
-        $serviceableResponse = $this->getJson('/api/v1/serviceability?pincode=380058');
-        $serviceableResponse->assertOk()
-            ->assertJsonPath('data.pincode', '380058')
-            ->assertJsonPath('data.serviceable', true)
-            ->assertJsonCount(2, 'data.areas')
-            ->assertJsonPath('data.areas.0.delivery_fee', 25)
-            ->assertJsonPath('data.areas.1.delivery_fee', 20);
-
-        $unserviceableResponse = $this->getJson('/api/v1/serviceability?pincode=999999');
-        $unserviceableResponse->assertOk()
-            ->assertJsonPath('data.serviceable', false)
-            ->assertJsonCount(0, 'data.areas');
+            ->assertJsonPath('data.default_delivery_slot', '8:00 AM - 12:00 PM')
+            ->assertJsonPath('data.razorpay_key_id', 'rzp_test_123456');
     }
 
     public function test_public_catalogue_filters_by_category_search_and_stock_rules(): void
@@ -281,7 +237,6 @@ class Phase5CustomerApiTest extends TestCase
     {
         $customer = Customer::factory()->create(['status' => 'active']);
         $otherCustomer = Customer::factory()->create(['status' => 'active']);
-        $area = DeliveryArea::factory()->create(['pincode' => '380058', 'is_active' => true]);
 
         $accessToken = app(RefreshTokenService::class)->issuePair($customer, 'customer')['access_token'];
 
@@ -309,7 +264,6 @@ class Phase5CustomerApiTest extends TestCase
                 'label' => 'Home',
                 'address_line' => '101 Green Residency',
                 'pincode' => '380058',
-                'area_id' => $area->id,
             ])->assertStatus(201);
 
         $firstId = (int) $firstRes->json('data.id');
@@ -369,26 +323,18 @@ class Phase5CustomerApiTest extends TestCase
         ])->assertStatus(403);
     }
 
-    public function test_coupon_validation_cod_order_placement_and_cancellation_releases_stock(): void
+    public function test_cod_order_placement_and_cancellation_releases_stock(): void
     {
         Setting::setValue('cod_enabled', '1');
         Setting::setValue('default_delivery_fee', '20');
         Setting::setValue('free_delivery_above', '500');
 
         $customer = Customer::factory()->create(['status' => 'active']);
-        $area = DeliveryArea::factory()->create([
-            'pincode' => '380058',
-            'delivery_fee' => 20.00,
-            'free_delivery_above' => 500.00,
-            'is_active' => true,
-        ]);
         $address = CustomerAddress::factory()->create([
             'customer_id' => $customer->id,
-            'area_id' => $area->id,
             'pincode' => '380058',
             'is_default' => true,
         ]);
-        $slot = DeliverySlot::factory()->create(['is_active' => true]);
 
         $category = Category::factory()->create(['is_active' => true]);
         $product = Product::factory()->create([
@@ -403,27 +349,7 @@ class Phase5CustomerApiTest extends TestCase
             'price' => 100.00,
         ]);
 
-        Coupon::factory()->create([
-            'code' => 'SAVE20',
-            'title' => 'Flat 20 Off',
-            'discount_type' => 'fixed',
-            'discount_value' => 20.00,
-            'min_order_amount' => 150.00,
-            'is_active' => true,
-            'starts_at' => now()->subDay(),
-            'ends_at' => now()->addDay(),
-        ]);
-
         $accessToken = app(RefreshTokenService::class)->issuePair($customer, 'customer')['access_token'];
-
-        $this->withCredentials()
-            ->withUnencryptedCookie('customer_access_token', $accessToken)
-            ->postJson('/api/v1/customer/coupons/validate', [
-                'code' => 'SAVE20',
-                'subtotal' => 200,
-            ])->assertOk()
-            ->assertJsonPath('data.code', 'SAVE20')
-            ->assertJsonPath('data.discount_amount', 20);
 
         $orderRes = $this->withCredentials()
             ->withUnencryptedCookie('customer_access_token', $accessToken)
@@ -436,19 +362,17 @@ class Phase5CustomerApiTest extends TestCase
                     ],
                 ],
                 'delivery_date' => now()->addDay()->toDateString(),
-                'delivery_slot_id' => $slot->id,
                 'fulfillment_type' => 'delivery',
                 'payment_method' => 'cod',
                 'address_id' => $address->id,
-                'coupon_code' => 'SAVE20',
             ]);
 
         $orderRes->assertStatus(201)
             ->assertJsonPath('data.status', 'confirmed')
             ->assertJsonPath('data.subtotal', 200)
-            ->assertJsonPath('data.discount_amount', 20)
+            ->assertJsonPath('data.discount_amount', 0)
             ->assertJsonPath('data.delivery_fee', 20)
-            ->assertJsonPath('data.grand_total', 200);
+            ->assertJsonPath('data.grand_total', 220);
 
         $orderId = (int) $orderRes->json('data.id');
         $this->assertEquals(8.000, (float) $product->fresh()->current_stock);
@@ -489,13 +413,11 @@ class Phase5CustomerApiTest extends TestCase
         ]);
 
         $customer = Customer::factory()->create(['status' => 'active']);
-        $area = DeliveryArea::factory()->create(['pincode' => '380058', 'delivery_fee' => 0, 'is_active' => true]);
         $address = CustomerAddress::factory()->create([
             'customer_id' => $customer->id,
-            'area_id' => $area->id,
             'pincode' => '380058',
         ]);
-        $slot = DeliverySlot::factory()->create(['is_active' => true]);
+        Setting::setValue('default_delivery_fee', '0');
         $category = Category::factory()->create(['is_active' => true]);
         $product = Product::factory()->create([
             'category_id' => $category->id,
@@ -521,7 +443,6 @@ class Phase5CustomerApiTest extends TestCase
                     ],
                 ],
                 'delivery_date' => now()->addDay()->toDateString(),
-                'delivery_slot_id' => $slot->id,
                 'fulfillment_type' => 'delivery',
                 'payment_method' => 'online',
                 'address_id' => $address->id,

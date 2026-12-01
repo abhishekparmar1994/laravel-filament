@@ -15,7 +15,6 @@ return new class extends Migration
             $table->foreignId('delivery_area_id')->nullable()->constrained('delivery_areas')->nullOnDelete();
             $table->foreignId('delivery_boy_id')->nullable()->constrained('delivery_boys')->nullOnDelete();
             $table->foreignId('delivery_slot_id')->nullable()->constrained('delivery_slots')->nullOnDelete();
-            $table->foreignId('coupon_id')->nullable()->constrained('coupons')->nullOnDelete();
             $table->date('delivery_date');
             $table->string('delivery_slot', 100)->default('8:00 AM - 12:00 PM');
             $table->string('fulfillment_type', 20)->default('delivery');
@@ -24,7 +23,6 @@ return new class extends Migration
             $table->string('payment_status', 20)->default('pending');
             $table->boolean('cod_collected')->default(false);
             $table->decimal('subtotal', 10, 2)->default(0);
-            $table->string('coupon_code', 50)->nullable();
             $table->decimal('discount_amount', 10, 2)->default(0);
             $table->decimal('delivery_fee', 10, 2)->default(0);
             $table->decimal('grand_total', 10, 2)->default(0);

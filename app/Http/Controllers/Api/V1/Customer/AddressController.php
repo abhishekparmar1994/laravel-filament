@@ -9,7 +9,6 @@ use App\Http\Requests\Api\V1\Customer\SaveAddressRequest;
 use App\Http\Resources\Api\V1\Customer\CustomerAddressResource;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
-use App\Models\DeliveryArea;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +22,6 @@ class AddressController extends Controller
         $customer = $request->user('customer_jwt');
 
         $addresses = $customer->addresses()
-            ->with('area')
             ->orderByDesc('is_default')
             ->latest('id')
             ->get();
@@ -38,11 +36,6 @@ class AddressController extends Controller
         $data = $request->validated();
 
         $address = DB::transaction(function () use ($customer, $data): CustomerAddress {
-            $areaId = $data['area_id'] ?? DeliveryArea::query()
-                ->where('pincode', (string) $data['pincode'])
-                ->where('is_active', true)
-                ->value('id');
-
             $shouldBeDefault = (bool) ($data['is_default'] ?? false) || ! $customer->addresses()->exists();
 
             if ($shouldBeDefault) {
@@ -55,7 +48,6 @@ class AddressController extends Controller
                 'mobile' => $data['mobile'] ?? $customer->mobile,
                 'address_line' => $data['address_line'],
                 'landmark' => $data['landmark'] ?? null,
-                'area_id' => $areaId,
                 'pincode' => $data['pincode'],
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
@@ -63,7 +55,7 @@ class AddressController extends Controller
             ]);
         });
 
-        return ApiResponse::created(new CustomerAddressResource($address->load('area')), 'Address saved.');
+        return ApiResponse::created(new CustomerAddressResource($address), 'Address saved.');
     }
 
     public function update(SaveAddressRequest $request, CustomerAddress $address): JsonResponse
@@ -79,18 +71,12 @@ class AddressController extends Controller
                 $customer->addresses()->whereKeyNot($address->id)->update(['is_default' => false]);
             }
 
-            $areaId = $data['area_id'] ?? $address->area_id ?? DeliveryArea::query()
-                ->where('pincode', (string) $data['pincode'])
-                ->where('is_active', true)
-                ->value('id');
-
             $address->forceFill([
                 'label' => $data['label'],
                 'recipient_name' => $data['recipient_name'] ?? $address->recipient_name,
                 'mobile' => $data['mobile'] ?? $address->mobile,
                 'address_line' => $data['address_line'],
                 'landmark' => $data['landmark'] ?? null,
-                'area_id' => $areaId,
                 'pincode' => $data['pincode'],
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
@@ -98,7 +84,7 @@ class AddressController extends Controller
             ])->save();
         });
 
-        return ApiResponse::ok(new CustomerAddressResource($address->refresh()->load('area')), 'Address updated.');
+        return ApiResponse::ok(new CustomerAddressResource($address->refresh()), 'Address updated.');
     }
 
     public function destroy(Request $request, CustomerAddress $address): JsonResponse
@@ -128,7 +114,7 @@ class AddressController extends Controller
             $address->forceFill(['is_default' => true])->save();
         });
 
-        return ApiResponse::ok(new CustomerAddressResource($address->refresh()->load('area')), 'Default address updated.');
+        return ApiResponse::ok(new CustomerAddressResource($address->refresh()), 'Default address updated.');
     }
 
     private function ensureOwnedAddress(CustomerAddress $address, Customer $customer): void

@@ -24,7 +24,6 @@ class SaveAddressRequest extends FormRequest
             'mobile' => ['nullable', 'string', 'max:20'],
             'address_line' => ['required', 'string', 'max:500'],
             'landmark' => ['nullable', 'string', 'max:255'],
-            'area_id' => ['nullable', 'integer', 'exists:delivery_areas,id'],
             'pincode' => ['required', 'string', 'max:10'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],

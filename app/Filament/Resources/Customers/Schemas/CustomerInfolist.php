@@ -23,7 +23,6 @@ class CustomerInfolist
                         TextEntry::make('mobile'),
                         TextEntry::make('email')->placeholder('-'),
                         TextEntry::make('status')->badge(),
-                        TextEntry::make('area.name')->label('Primary Area')->placeholder('-'),
                         TextEntry::make('last_login_at')->dateTime()->placeholder('Never'),
                         TextEntry::make('address')->placeholder('-')->columnSpanFull(),
                         TextEntry::make('landmark')->placeholder('-')->columnSpanFull(),

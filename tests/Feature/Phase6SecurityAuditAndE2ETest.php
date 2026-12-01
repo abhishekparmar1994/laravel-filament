@@ -8,9 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\CashSettlement;
 use App\Models\Category;
 use App\Models\Customer;
-use App\Models\DeliveryArea;
 use App\Models\DeliveryBoy;
-use App\Models\DeliverySlot;
 use App\Models\Order;
 use App\Models\OtpCode;
 use App\Models\Payment;
@@ -202,8 +200,7 @@ class Phase6SecurityAuditAndE2ETest extends TestCase
         ]);
 
         $customer = Customer::factory()->create(['status' => 'active']);
-        $area = DeliveryArea::factory()->create(['pincode' => '380058', 'delivery_fee' => 0, 'is_active' => true]);
-        $slot = DeliverySlot::factory()->create(['is_active' => true]);
+        Setting::setValue('default_delivery_fee', '0');
         $category = Category::factory()->create(['is_active' => true]);
         $product = Product::factory()->create([
             'category_id' => $category->id,
@@ -229,10 +226,8 @@ class Phase6SecurityAuditAndE2ETest extends TestCase
                     ],
                 ],
                 'delivery_date' => now()->addDay()->toDateString(),
-                'delivery_slot_id' => $slot->id,
                 'fulfillment_type' => 'delivery',
                 'payment_method' => 'online',
-                'delivery_area_id' => $area->id,
             ])->assertStatus(201);
 
         $orderId = (int) $orderRes->json('data.id');
@@ -275,18 +270,6 @@ class Phase6SecurityAuditAndE2ETest extends TestCase
             'is_active' => true,
             'status' => 'active',
         ]);
-        $area = DeliveryArea::factory()->create([
-            'name' => 'Bopal',
-            'pincode' => '380058',
-            'assigned_delivery_boy_id' => $driver->id,
-            'delivery_fee' => 20.00,
-            'free_delivery_above' => 500.00,
-            'is_active' => true,
-        ]);
-        $slot = DeliverySlot::factory()->create([
-            'label' => '8:00 AM - 12:00 PM',
-            'is_active' => true,
-        ]);
         $category = Category::factory()->create(['name' => 'Leafy & Daily Veg', 'is_active' => true]);
         $product = Product::factory()->create([
             'category_id' => $category->id,
@@ -323,7 +306,7 @@ class Phase6SecurityAuditAndE2ETest extends TestCase
 
         $this->assertEquals(40.00, (float) $weightOption->fresh()->price);
 
-        // 2. Customer authenticates via OTP, checks serviceability, saves address, places COD order
+        // 2. Customer authenticates via OTP, saves address, places COD order (unassigned until admin assigns driver)
         $mobile = '9900112233';
         OtpCode::query()->create([
             'mobile' => $mobile,
@@ -346,17 +329,12 @@ class Phase6SecurityAuditAndE2ETest extends TestCase
             }
         }
 
-        $this->getJson('/api/v1/serviceability?pincode=380058')
-            ->assertOk()
-            ->assertJsonPath('data.serviceable', true);
-
         $addressRes = $this->withCredentials()
             ->withUnencryptedCookie('customer_access_token', $customerJwt)
             ->postJson('/api/v1/customer/addresses', [
                 'label' => 'Home',
                 'address_line' => '14 Gulmohar Bunglows',
                 'pincode' => '380058',
-                'area_id' => $area->id,
             ])->assertStatus(201);
 
         $addressId = (int) $addressRes->json('data.id');
@@ -372,16 +350,17 @@ class Phase6SecurityAuditAndE2ETest extends TestCase
                     ],
                 ],
                 'delivery_date' => now()->toDateString(),
-                'delivery_slot_id' => $slot->id,
                 'fulfillment_type' => 'delivery',
                 'payment_method' => 'cod',
                 'address_id' => $addressId,
             ])->assertStatus(201)
+            ->assertJsonPath('data.delivery_slot', '8:00 AM - 12:00 PM')
             ->assertJsonPath('data.subtotal', 80)
             ->assertJsonPath('data.delivery_fee', 20)
             ->assertJsonPath('data.grand_total', 100);
 
         $order = Order::query()->findOrFail((int) $orderRes->json('data.id'));
+        $this->assertNull($order->delivery_boy_id);
 
         // Activity log created during customer API context never violates users.id FK
         $this->assertDatabaseHas('activity_logs', [

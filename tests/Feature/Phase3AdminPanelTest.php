@@ -10,11 +10,8 @@ use App\Filament\Pages\ManageSalesReports;
 use App\Filament\Pages\ManageStock;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
-use App\Filament\Resources\Coupons\Pages\CreateCoupon;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
-use App\Filament\Resources\DeliveryAreas\Pages\CreateDeliveryArea;
 use App\Filament\Resources\DeliveryBoys\Pages\ListDeliveryBoys;
-use App\Filament\Resources\DeliverySlots\Pages\ListDeliverySlots;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Products\Pages\ListProducts;
@@ -27,6 +24,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Role;
+use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\Auth\RefreshTokenService;
 use Database\Seeders\BalajiReferenceDataSeeder;
@@ -135,7 +133,28 @@ class Phase3AdminPanelTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(ListOrders::class)->assertOk()->assertSee($order->order_number);
-        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])->assertOk()->assertSee('Tomato Hybrid');
+
+        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+            ->assertOk()
+            ->assertSee('Tomato Hybrid')
+            ->assertSee('Order Progress')
+            ->set('adminNotes', 'Ring bell twice')
+            ->call('saveAdminNotes')
+            ->call('advanceStatus', Order::STATUS_PREPARING);
+
+        $this->assertSame('Ring bell twice', $order->fresh()->admin_notes);
+        $this->assertSame(Order::STATUS_PREPARING, $order->fresh()->status);
+
+        $this->get(route('admin.orders.invoice', ['order' => $order]))
+            ->assertOk()
+            ->assertSee($order->order_number)
+            ->assertSee('Tomato Hybrid');
+
+        $this->get(route('admin.orders.packing-slip', ['order' => $order]))
+            ->assertOk()
+            ->assertSee($order->order_number)
+            ->assertSee('1.00 kg');
+
         Livewire::test(ListDeliveryBoys::class)->assertOk()->assertSee($driver->name);
 
         $response = ListOrders::exportProcurementCsv(now()->toDateString());
@@ -155,7 +174,7 @@ class Phase3AdminPanelTest extends TestCase
         $this->assertSame($admin->id, $settlement->fresh()->verified_by_user_id);
     }
 
-    public function test_customers_areas_slots_coupons_reports_and_widgets_work(): void
+    public function test_customers_areas_slots_reports_and_widgets_work(): void
     {
         $admin = $this->createSuperAdmin();
         $customer = Customer::factory()->create(['name' => '=BAD()', 'status' => 'active']);
@@ -179,38 +198,70 @@ class Phase3AdminPanelTest extends TestCase
         $this->assertSame('blocked', $customer->fresh()->status);
         $this->assertSame(2, $customer->fresh()->token_version);
 
-        Livewire::test(CreateDeliveryArea::class)
-            ->fillForm(['name' => 'Gota East', 'city' => 'Ahmedabad', 'pincode' => '382481', 'is_active' => true])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        Livewire::test(ListDeliverySlots::class)->assertOk()->assertSee('8:00 AM - 12:00 PM');
-
-        Livewire::test(CreateCoupon::class)
-            ->fillForm([
-                'code' => 'save50',
-                'title' => 'Save 50',
-                'discount_type' => 'flat',
-                'discount_value' => 50,
-                'min_order_amount' => 200,
-                'per_customer_limit' => 1,
-                'is_active' => true,
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertDatabaseHas('coupons', ['code' => 'SAVE50']);
-
-        $reportComponent = Livewire::test(ManageSalesReports::class)->assertOk()->assertSee('250.00');
-        $exportResponse = $reportComponent->instance()->exportCsv();
-        ob_start();
-        $exportResponse->sendContent();
-        $reportCsv = (string) ob_get_clean();
-
-        $this->assertStringContainsString($order->order_number, $reportCsv);
-        $this->assertStringContainsString("'=BAD()", $reportCsv);
+        $this->assertFalse(ManageSalesReports::canAccess());
+        $this->assertFalse(ManageSalesReports::shouldRegisterNavigation());
+        Livewire::test(ManageSalesReports::class)->assertForbidden();
 
         Livewire::test(BusinessStatsOverview::class)->assertOk()->assertSee("Today's Orders");
         Livewire::test(LowStockAlertsTable::class)->assertOk()->assertSee('Low Stock Ginger');
+    }
+
+    public function test_admin_datatables_default_to_ten_rows_and_allow_changing_per_page_limit(): void
+    {
+        $admin = $this->createSuperAdmin();
+        $products = Product::factory()->count(15)->create();
+
+        $this->actingAs($admin);
+
+        $tableTest = Livewire::test(ListProducts::class)->assertOk();
+        $table = $tableTest->instance()->getTable();
+
+        $this->assertSame(10, $table->getDefaultPaginationPageOption());
+        $this->assertSame([10, 25, 50, 100], $table->getPaginationPageOptions());
+        $this->assertCount(10, $tableTest->instance()->getTableRecords()->items());
+
+        $tableTest->set('tableRecordsPerPage', 25);
+        $this->assertCount(15, $tableTest->instance()->getTableRecords()->items());
+
+        // Stock & Cash Settlement ledger pages use Filament native tables with 10 rows per page by default.
+        foreach ($products->take(12) as $product) {
+            StockMovement::query()->create([
+                'product_id' => $product->id,
+                'change_kg' => 5.00,
+                'balance_after' => 15.00,
+                'reason' => 'purchase',
+            ]);
+        }
+
+        $stockPage = Livewire::test(ManageStock::class)->assertOk();
+        $stockTable = $stockPage->instance()->getTable();
+
+        $this->assertSame(10, $stockTable->getDefaultPaginationPageOption());
+        $this->assertSame([10, 25, 50, 100], $stockTable->getPaginationPageOptions());
+        $this->assertCount(10, $stockPage->instance()->getTableRecords()->items());
+
+        $stockPage->set('tableRecordsPerPage', 25);
+        $this->assertCount(12, $stockPage->instance()->getTableRecords()->items());
+
+        $driver = DeliveryBoy::factory()->create();
+        foreach (range(1, 12) as $dayOffset) {
+            CashSettlement::query()->create([
+                'delivery_boy_id' => $driver->id,
+                'date' => now()->subDays($dayOffset)->toDateString(),
+                'cod_collected_amount' => 300.00,
+                'submitted_amount' => 0.00,
+                'status' => 'pending',
+            ]);
+        }
+
+        $settlementPage = Livewire::test(ManageCashSettlements::class)->assertOk();
+        $settlementTable = $settlementPage->instance()->getTable();
+
+        $this->assertSame(10, $settlementTable->getDefaultPaginationPageOption());
+        $this->assertSame([10, 25, 50, 100], $settlementTable->getPaginationPageOptions());
+        $this->assertCount(10, $settlementPage->instance()->getTableRecords()->items());
+
+        $settlementPage->set('tableRecordsPerPage', 25);
+        $this->assertCount(12, $settlementPage->instance()->getTableRecords()->items());
     }
 }

@@ -131,4 +131,27 @@ class ManageDailyPrices extends Page
             ->success()
             ->send();
     }
+
+    public function copyYesterdayRates(): void
+    {
+        if (! static::canAccess()) {
+            abort(403);
+        }
+
+        $products = Product::query()->where('is_active', true)->get();
+
+        foreach ($products as $product) {
+            if ((float) $product->yesterday_price_per_kg > 0) {
+                $this->prices[$product->id] = [
+                    'today_price' => (string) $product->yesterday_price_per_kg,
+                    'is_visible' => (bool) ($this->prices[$product->id]['is_visible'] ?? true),
+                ];
+            }
+        }
+
+        Notification::make()
+            ->title("Loaded yesterday's reference rates (click Save to apply)")
+            ->info()
+            ->send();
+    }
 }

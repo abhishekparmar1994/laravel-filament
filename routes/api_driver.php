@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:driver-auth');
+Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:otp-request');
+Route::post('/auth/verify-reset-otp', [AuthController::class, 'verifyResetOtp'])->middleware('throttle:otp-verify');
+Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:otp-verify');
 Route::post('/auth/refresh', [AuthController::class, 'refresh'])->middleware('throttle:jwt-refresh');
 
 Route::middleware(['auth:driver_jwt', EnsureActiveDriver::class, 'throttle:api-auth'])->group(function (): void {

@@ -20,7 +20,6 @@ class CustomerFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'address' => fake()->streetAddress(),
             'landmark' => 'Near Main Road',
-            'area_id' => null,
             'status' => 'active',
             'token_version' => 1,
         ];

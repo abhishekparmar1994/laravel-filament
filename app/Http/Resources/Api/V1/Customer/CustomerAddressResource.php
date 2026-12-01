@@ -25,8 +25,6 @@ class CustomerAddressResource extends JsonResource
             'mobile' => $this->mobile,
             'address_line' => $this->address_line,
             'landmark' => $this->landmark,
-            'area_id' => $this->area_id,
-            'area_name' => $this->area?->name,
             'pincode' => $this->pincode,
             'latitude' => $this->latitude !== null ? (float) $this->latitude : null,
             'longitude' => $this->longitude !== null ? (float) $this->longitude : null,

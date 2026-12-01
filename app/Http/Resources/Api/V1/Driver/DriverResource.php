@@ -37,7 +37,6 @@ class DriverResource extends JsonResource
             'vehicle_number' => $this->vehicle_number,
             'duty_status' => $this->status,
             'is_active' => $this->is_active,
-            'assigned_area_ids' => $this->assigned_area_ids ?? [],
             'today_stats' => $this->todayStats,
         ], static fn (mixed $val): bool => $val !== null);
     }

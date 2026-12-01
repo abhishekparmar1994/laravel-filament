@@ -30,12 +30,14 @@
                     </div>
                 </div>
 
+                {{-- Export Sales CSV temporarily disabled
                 <div class="flex items-center gap-3">
                     <span class="text-xs text-gray-500">{{ $range['start'] }} to {{ $range['end'] }}</span>
                     <x-filament::button wire:click="exportCsv">
                         Export Sales CSV
                     </x-filament::button>
                 </div>
+                --}}
             </div>
         </x-filament::section>
 

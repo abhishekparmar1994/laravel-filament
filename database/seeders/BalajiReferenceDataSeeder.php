@@ -6,7 +6,6 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\DailyPrice;
-use App\Models\DeliveryArea;
 use App\Models\DeliveryBoy;
 use App\Models\Product;
 use App\Models\ProductWeightOption;
@@ -14,16 +13,15 @@ use App\Models\StockMovement;
 use App\Support\ReferenceImageGenerator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class BalajiReferenceDataSeeder extends Seeder
 {
     /**
-     * Seed reference categories, vegetables, weight options, delivery boys, and Ahmedabad service areas.
+     * Seed reference categories, vegetables, weight options, and delivery boys.
      */
     public function run(): void
     {
-        $this->call(DeliverySlotSeeder::class);
-
         $categories = [
             ['name' => 'Leafy Greens', 'slug' => 'leafy-greens', 'sort_order' => 1, 'bg' => [220, 252, 231], 'accent' => [22, 163, 74]],
             ['name' => 'Root Vegetables', 'slug' => 'root-vegetables', 'sort_order' => 2, 'bg' => [254, 243, 199], 'accent' => [217, 119, 6]],
@@ -33,15 +31,19 @@ class BalajiReferenceDataSeeder extends Seeder
             ['name' => 'Seasonal', 'slug' => 'seasonal', 'sort_order' => 6, 'bg' => [224, 242, 254], 'accent' => [2, 132, 199]],
         ];
 
+        $disk = Storage::disk('public');
         $categoryIds = [];
         foreach ($categories as $category) {
-            $imagePath = ReferenceImageGenerator::ensurePng(
-                "categories/{$category['slug']}.png",
-                $category['name'],
-                substr($category['name'], 0, 3),
-                $category['bg'],
-                $category['accent'],
-            );
+            $jpgPath = "categories/{$category['slug']}.jpg";
+            $imagePath = $disk->exists($jpgPath)
+                ? $jpgPath
+                : ReferenceImageGenerator::ensurePng(
+                    "categories/{$category['slug']}.png",
+                    $category['name'],
+                    substr($category['name'], 0, 3),
+                    $category['bg'],
+                    $category['accent'],
+                );
 
             $record = Category::query()->updateOrCreate(
                 ['slug' => $category['slug']],
@@ -52,7 +54,7 @@ class BalajiReferenceDataSeeder extends Seeder
                 ],
             );
 
-            if (empty($record->image_url)) {
+            if (empty($record->image_url) || str_ends_with((string) $record->image_url, '.png')) {
                 $record->forceFill(['image_url' => $imagePath])->save();
             }
 
@@ -60,50 +62,24 @@ class BalajiReferenceDataSeeder extends Seeder
         }
 
         $drivers = [
-            ['name' => 'Ramesh Patel', 'mobile' => '9825011223', 'status' => 'active', 'assigned_area_ids' => [1, 3, 9]],
-            ['name' => 'Suresh Kumar', 'mobile' => '9825022334', 'status' => 'active', 'assigned_area_ids' => [2, 11]],
-            ['name' => 'Vikram Solanki', 'mobile' => '9825033445', 'status' => 'off_duty', 'assigned_area_ids' => [4, 5, 8]],
-            ['name' => 'Jignesh Prajapati', 'mobile' => '9825044556', 'status' => 'active', 'assigned_area_ids' => [6, 7, 10]],
-            ['name' => 'Manoj Vaghela', 'mobile' => '9825055667', 'status' => 'off_duty', 'assigned_area_ids' => []],
+            ['name' => 'Ramesh Patel', 'mobile' => '9825011223', 'status' => 'active'],
+            ['name' => 'Suresh Kumar', 'mobile' => '9825022334', 'status' => 'active'],
+            ['name' => 'Vikram Solanki', 'mobile' => '9825033445', 'status' => 'off_duty'],
+            ['name' => 'Jignesh Prajapati', 'mobile' => '9825044556', 'status' => 'active'],
+            ['name' => 'Manoj Vaghela', 'mobile' => '9825055667', 'status' => 'off_duty'],
         ];
 
-        $driverIds = [];
         foreach ($drivers as $index => $driver) {
-            $record = DeliveryBoy::query()->updateOrCreate(
+            $photoPath = 'drivers/driver-'.($index + 1).'.jpg';
+            DeliveryBoy::query()->updateOrCreate(
                 ['mobile' => $driver['mobile']],
                 [
                     'name' => $driver['name'],
                     'password' => Hash::make('driver123'),
-                    'assigned_area_ids' => $driver['assigned_area_ids'],
+                    'photo_url' => $disk->exists($photoPath) ? $photoPath : null,
+                    'assigned_area_ids' => [],
                     'is_active' => true,
                     'status' => $driver['status'],
-                ],
-            );
-            $driverIds[$index + 1] = $record->id;
-        }
-
-        $areas = [
-            ['name' => 'Bopal & South Bopal', 'pincode' => '380058', 'driver_idx' => 1],
-            ['name' => 'Satellite & Jodhpur', 'pincode' => '380015', 'driver_idx' => 2],
-            ['name' => 'Prahlad Nagar & Anand Nagar', 'pincode' => '380051', 'driver_idx' => 1],
-            ['name' => 'Vastrapur & Mansi Circle', 'pincode' => '380054', 'driver_idx' => 3],
-            ['name' => 'Bodakdev & Judges Bungalow', 'pincode' => '380054', 'driver_idx' => 3],
-            ['name' => 'Navrangpura & CG Road', 'pincode' => '380009', 'driver_idx' => 4],
-            ['name' => 'SG Highway & Gota', 'pincode' => '382481', 'driver_idx' => 4],
-            ['name' => 'Thaltej & Science City', 'pincode' => '380059', 'driver_idx' => 3],
-            ['name' => 'Shela & Club O7 Road', 'pincode' => '380058', 'driver_idx' => 1],
-            ['name' => 'Chandkheda & Motera', 'pincode' => '382424', 'driver_idx' => 4],
-            ['name' => 'Paldi & Ambawadi', 'pincode' => '380007', 'driver_idx' => 2],
-            ['name' => 'Maninagar & Kankaria', 'pincode' => '380008', 'driver_idx' => null],
-        ];
-
-        foreach ($areas as $area) {
-            DeliveryArea::query()->updateOrCreate(
-                ['name' => $area['name'], 'pincode' => $area['pincode']],
-                [
-                    'city' => 'Ahmedabad',
-                    'assigned_delivery_boy_id' => $area['driver_idx'] !== null ? ($driverIds[$area['driver_idx']] ?? null) : null,
-                    'is_active' => true,
                 ],
             );
         }
@@ -149,13 +125,16 @@ class BalajiReferenceDataSeeder extends Seeder
 
         foreach ($products as $item) {
             [$bg, $accent, $badge] = $productPalettes[$item['slug']] ?? [[220, 252, 231], [22, 163, 74], 'VEG'];
-            $imagePath = ReferenceImageGenerator::ensurePng(
-                "products/{$item['slug']}.png",
-                $item['name_en'],
-                $badge,
-                $bg,
-                $accent,
-            );
+            $jpgPath = "products/{$item['slug']}.jpg";
+            $imagePath = $disk->exists($jpgPath)
+                ? $jpgPath
+                : ReferenceImageGenerator::ensurePng(
+                    "products/{$item['slug']}.png",
+                    $item['name_en'],
+                    $badge,
+                    $bg,
+                    $accent,
+                );
 
             $product = Product::query()->firstOrCreate(
                 ['slug' => $item['slug']],
@@ -176,7 +155,7 @@ class BalajiReferenceDataSeeder extends Seeder
                 ],
             );
 
-            if (empty($product->image_url)) {
+            if (empty($product->image_url) || str_ends_with((string) $product->image_url, '.png')) {
                 $product->forceFill(['image_url' => $imagePath])->save();
             }
 

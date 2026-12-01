@@ -29,9 +29,12 @@ class ProfileController extends Controller
 
         $todayStats = [
             'assigned' => $todayOrders->whereNotIn('status', [Order::STATUS_CANCELLED])->count(),
+            'pending' => $todayOrders->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_CONFIRMED, Order::STATUS_PREPARING])->count(),
             'out_for_delivery' => $todayOrders->where('status', Order::STATUS_OUT_FOR_DELIVERY)->count(),
             'delivered' => $todayOrders->where('status', Order::STATUS_DELIVERED)->count(),
+            'cancelled' => $todayOrders->where('status', Order::STATUS_CANCELLED)->count(),
             'cod_collected_today' => round((float) $todayOrders->where('payment_method', 'cod')->where('cod_collected', true)->sum('grand_total'), 2),
+            'cod_to_collect' => round((float) $todayOrders->where('payment_method', 'cod')->where('cod_collected', false)->where('status', '!=', Order::STATUS_CANCELLED)->sum('grand_total'), 2),
         ];
 
         return ApiResponse::ok([

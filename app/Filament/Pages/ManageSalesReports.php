@@ -34,9 +34,16 @@ class ManageSalesReports extends Page
 
     public string $referenceDate = '';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function canAccess(): bool
     {
-        return auth()->user()?->hasPermission('reports.view') ?? false;
+        // Feature temporarily disabled for all users:
+        // return auth()->user()?->hasPermission('reports.view') ?? false;
+        return false;
     }
 
     public function mount(): void

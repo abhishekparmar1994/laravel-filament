@@ -44,11 +44,18 @@ class DriverOrderResource extends JsonResource
                 'name' => $address['recipient_name'] ?? $this->customer?->name,
                 'mobile' => $address['mobile'] ?? $this->customer?->mobile,
             ],
-            'delivery_area' => $this->deliveryArea?->name,
             'delivery_address' => array_merge($address, [
                 'google_maps_url' => $this->buildGoogleMapsUrl($address),
             ]),
             'customer_notes' => $this->customer_notes,
+            'failure_reason' => $this->failure_reason,
+            'cancellation_reason' => $this->cancellation_reason,
+            'delivered_at' => $this->timeline['delivered_at'] ?? null,
+            'cancelled_at' => $this->timeline['cancelled_at'] ?? null,
+            'delivery_failed_at' => $this->timeline['delivery_failed_at'] ?? null,
+            'total_weight_kg' => $this->whenLoaded('items', fn (): float => round((float) $this->items->sum(
+                fn (OrderItem $item): float => (float) $item->weight_in_kg * (int) $item->quantity,
+            ), 3)),
             'items_count' => $this->whenCounted('items', fn (): int => (int) $this->items_count, $this->items->count()),
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn (OrderItem $item): array => [
                 'id' => $item->id,

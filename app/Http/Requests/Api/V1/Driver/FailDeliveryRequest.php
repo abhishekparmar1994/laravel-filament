@@ -20,6 +20,7 @@ class FailDeliveryRequest extends FormRequest
     {
         return [
             'reason' => ['required', 'string', 'max:255'],
+            'cancel_order' => ['sometimes', 'boolean'],
         ];
     }
 }

@@ -22,7 +22,6 @@ class CustomerAddressFactory extends Factory
             'mobile' => (string) fake()->numerify('98########'),
             'address_line' => fake()->streetAddress(),
             'landmark' => 'Near Circle',
-            'area_id' => null,
             'pincode' => '380058',
             'is_default' => true,
         ];

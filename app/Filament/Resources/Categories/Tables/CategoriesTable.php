@@ -23,6 +23,7 @@ class CategoriesTable
     {
         return $table
             ->defaultSort('sort_order')
+            ->reorderable('sort_order')
             ->columns([
                 ImageColumn::make('image_url')
                     ->label('Image')
@@ -36,6 +37,8 @@ class CategoriesTable
                     ->searchable(),
                 TextColumn::make('products_count')
                     ->label('Products')
+                    ->badge()
+                    ->color('success')
                     ->counts('products')
                     ->sortable(),
                 TextColumn::make('sort_order')

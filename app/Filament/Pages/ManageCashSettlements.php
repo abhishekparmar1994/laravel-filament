@@ -6,14 +6,24 @@ namespace App\Filament\Pages;
 
 use App\Models\CashSettlement;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Collection;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
-class ManageCashSettlements extends Page
+class ManageCashSettlements extends Page implements HasTable
 {
+    use InteractsWithTable;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
     protected static string|UnitEnum|null $navigationGroup = 'Operations';
@@ -26,32 +36,73 @@ class ManageCashSettlements extends Page
 
     protected string $view = 'filament.pages.manage-cash-settlements';
 
-    public string $date = '';
-
-    public string $status = '';
-
     public static function canAccess(): bool
     {
         return auth()->user()?->hasPermission('cash_settlements.verify') ?? false;
     }
 
-    public function mount(): void
+    public function table(Table $table): Table
     {
-        $this->date = '';
-    }
-
-    /**
-     * @return Collection<int, CashSettlement>
-     */
-    public function getSettlements(): Collection
-    {
-        return CashSettlement::query()
-            ->with(['deliveryBoy', 'verifiedBy'])
-            ->when($this->date !== '', fn ($q) => $q->whereDate('date', $this->date))
-            ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
-            ->orderByDesc('date')
-            ->limit(50)
-            ->get();
+        return $table
+            ->heading('Driver Daily COD Settlements')
+            ->query(CashSettlement::query()->with(['deliveryBoy', 'verifiedBy']))
+            ->defaultSort('date', 'desc')
+            ->columns([
+                TextColumn::make('date')
+                    ->label('Date')
+                    ->date()
+                    ->sortable(),
+                TextColumn::make('deliveryBoy.name')
+                    ->label('Delivery Boy')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('cod_collected_amount')
+                    ->label('COD Collected')
+                    ->money('INR')
+                    ->sortable(),
+                TextColumn::make('submitted_amount')
+                    ->label('Submitted')
+                    ->money('INR')
+                    ->sortable(),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->color(fn (string $state): string => match ($state) {
+                        'verified' => 'success',
+                        'submitted' => 'info',
+                        default => 'warning',
+                    })
+                    ->sortable(),
+                TextColumn::make('verifiedBy.name')
+                    ->label('Verified By')
+                    ->placeholder('-'),
+            ])
+            ->filters([
+                Filter::make('date')
+                    ->form([
+                        DatePicker::make('date')->label('Date'),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['date'] ?? null,
+                        fn (Builder $q, string $date): Builder => $q->whereDate('date', $date),
+                    )),
+                SelectFilter::make('status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'submitted' => 'Submitted',
+                        'verified' => 'Verified',
+                    ]),
+            ])
+            ->recordActions([
+                Action::make('verify')
+                    ->label('Verify & Settle')
+                    ->button()
+                    ->size('sm')
+                    ->visible(fn (CashSettlement $record): bool => $record->status !== 'verified')
+                    ->action(fn (CashSettlement $record) => $this->verifySettlement($record->id)),
+            ])
+            ->emptyStateHeading('No COD settlements found.');
     }
 
     public function verifySettlement(int $id): void
@@ -69,6 +120,8 @@ class ManageCashSettlements extends Page
             'status' => 'verified',
             'verified_by_user_id' => auth('web')->id(),
         ])->save();
+
+        $this->resetTable();
 
         Notification::make()
             ->title("Verified COD settlement for {$settlement->deliveryBoy?->name}")

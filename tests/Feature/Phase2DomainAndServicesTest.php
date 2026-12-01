@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\CashSettlement;
-use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
-use App\Models\DeliveryArea;
+use App\Models\DeliveryBoy;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductWeightOption;
@@ -41,8 +40,6 @@ class Phase2DomainAndServicesTest extends TestCase
         $this->assertDatabaseCount('products', 12);
         $this->assertDatabaseCount('product_weight_options', 48);
         $this->assertDatabaseCount('delivery_boys', 5);
-        $this->assertDatabaseCount('delivery_areas', 12);
-        $this->assertDatabaseHas('delivery_slots', ['label' => '8:00 AM - 12:00 PM', 'is_active' => 1]);
     }
 
     public function test_daily_price_service_updates_prices_and_preserves_custom_weight_options(): void
@@ -119,20 +116,11 @@ class Phase2DomainAndServicesTest extends TestCase
 
         $product = Product::where('slug', 'tomato-hybrid')->firstOrFail();
         $option = $product->weightOptions()->where('weight_label', '1kg')->firstOrFail();
-        $area = DeliveryArea::where('pincode', '380058')->firstOrFail();
-        $driver = $area->assignedDeliveryBoy;
-        $customer = Customer::factory()->create(['area_id' => $area->id]);
+        $driver = DeliveryBoy::query()->firstOrFail();
+        $customer = Customer::factory()->create();
         $address = CustomerAddress::factory()->create([
             'customer_id' => $customer->id,
-            'area_id' => $area->id,
-            'pincode' => $area->pincode,
-        ]);
-
-        Coupon::factory()->create([
-            'code' => 'FRESH10',
-            'discount_type' => 'flat',
-            'discount_value' => 10.00,
-            'min_order_amount' => 50.00,
+            'pincode' => '380058',
         ]);
 
         $workflow = app(OrderWorkflowService::class);
@@ -144,20 +132,23 @@ class Phase2DomainAndServicesTest extends TestCase
             'delivery_date' => now()->toDateString(),
             'payment_method' => 'cod',
             'address_id' => $address->id,
-            'coupon_code' => 'FRESH10',
         ]);
 
-        // 80 - 10 discount = 70 (< 100 free threshold) + 20 fee = 90.00
+        // 80 (< 100 free threshold) + 20 fee = 100.00; fixed slot & manual admin assignment
         $this->assertSame(Order::STATUS_CONFIRMED, $order->status);
+        $this->assertSame('8:00 AM - 12:00 PM', $order->delivery_slot);
         $this->assertSame('80.00', $order->subtotal);
-        $this->assertSame('10.00', $order->discount_amount);
+        $this->assertSame('0.00', $order->discount_amount);
         $this->assertSame('20.00', $order->delivery_fee);
-        $this->assertSame('90.00', $order->grand_total);
-        $this->assertSame($driver->id, $order->delivery_boy_id);
+        $this->assertSame('100.00', $order->grand_total);
+        $this->assertNull($order->delivery_boy_id);
+
+        $workflow->assignDeliveryBoy($order->fresh(), $driver);
+        $this->assertSame($driver->id, $order->fresh()->delivery_boy_id);
 
         $workflow->transitionStatus($order, Order::STATUS_PREPARING);
         $workflow->transitionStatus($order->fresh(), Order::STATUS_OUT_FOR_DELIVERY);
-        $delivered = $workflow->markDeliveredByDriver($order->fresh(), $driver, codCollected: true, collectedAmount: 90.00);
+        $delivered = $workflow->markDeliveredByDriver($order->fresh(), $driver, codCollected: true, collectedAmount: 100.00);
 
         $this->assertSame(Order::STATUS_DELIVERED, $delivered->status);
         $this->assertTrue($delivered->cod_collected);
@@ -168,7 +159,7 @@ class Phase2DomainAndServicesTest extends TestCase
             ->whereDate('date', $order->delivery_date)
             ->firstOrFail();
 
-        $this->assertSame('90.00', $settlement->cod_collected_amount);
+        $this->assertSame('100.00', $settlement->cod_collected_amount);
 
         // Delivered order cannot be cancelled.
         $this->expectException(DomainException::class);
@@ -284,6 +275,7 @@ class Phase2DomainAndServicesTest extends TestCase
         $this->assertFalse($adminUser->can('delete', $product));
         $this->assertTrue($deliveryman->can('viewAny', Order::class));
         $this->assertFalse($deliveryman->can('delete', $order));
-        $this->assertTrue(app(OrderPricingService::class)->resolveDeliveryFee(100, DeliveryArea::factory()->make(['delivery_fee' => 15])) === 15.0);
+        Setting::setValue('default_delivery_fee', '15');
+        $this->assertSame(15.0, app(OrderPricingService::class)->resolveDeliveryFee(100));
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Orders\Pages;
 
 use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Widgets\OrdersStatsOverview;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Support\CsvSanitizer;
@@ -21,18 +22,47 @@ class ListOrders extends ListRecords
     protected static string $resource = OrderResource::class;
 
     /**
+     * @return array<int, class-string>
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            OrdersStatsOverview::class,
+        ];
+    }
+
+    /**
      * @return array<string, Tab>
      */
     public function getTabs(): array
     {
         return [
-            'all' => Tab::make('All'),
-            'pending' => Tab::make('Pending')->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_PENDING)),
-            'confirmed' => Tab::make('Confirmed')->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_CONFIRMED)),
-            'preparing' => Tab::make('Preparing')->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_PREPARING)),
-            'out_for_delivery' => Tab::make('Out for Delivery')->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_OUT_FOR_DELIVERY)),
-            'delivered' => Tab::make('Delivered')->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_DELIVERED)),
-            'cancelled' => Tab::make('Cancelled')->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_CANCELLED)),
+            'all' => Tab::make('All')
+                ->badge(fn (): int => Order::query()->count()),
+            'pending' => Tab::make('Pending')
+                ->badge(fn (): int => Order::query()->where('status', Order::STATUS_PENDING)->count())
+                ->badgeColor('gray')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_PENDING)),
+            'confirmed' => Tab::make('Confirmed')
+                ->badge(fn (): int => Order::query()->where('status', Order::STATUS_CONFIRMED)->count())
+                ->badgeColor('info')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_CONFIRMED)),
+            'preparing' => Tab::make('Preparing')
+                ->badge(fn (): int => Order::query()->where('status', Order::STATUS_PREPARING)->count())
+                ->badgeColor('warning')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_PREPARING)),
+            'out_for_delivery' => Tab::make('Out for Delivery')
+                ->badge(fn (): int => Order::query()->where('status', Order::STATUS_OUT_FOR_DELIVERY)->count())
+                ->badgeColor('primary')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_OUT_FOR_DELIVERY)),
+            'delivered' => Tab::make('Delivered')
+                ->badge(fn (): int => Order::query()->where('status', Order::STATUS_DELIVERED)->count())
+                ->badgeColor('success')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_DELIVERED)),
+            'cancelled' => Tab::make('Cancelled')
+                ->badge(fn (): int => Order::query()->where('status', Order::STATUS_CANCELLED)->count())
+                ->badgeColor('danger')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', Order::STATUS_CANCELLED)),
         ];
     }
 

@@ -12,11 +12,18 @@ use DomainException;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use UnitEnum;
 
-class ManageStock extends Page
+class ManageStock extends Page implements HasTable
 {
+    use InteractsWithTable;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
     protected static string|UnitEnum|null $navigationGroup = 'Catalogue';
@@ -54,16 +61,62 @@ class ManageStock extends Page
         return Product::query()->orderBy('name_en')->get();
     }
 
-    /**
-     * @return Collection<int, StockMovement>
-     */
-    public function getRecentMovements(): Collection
+    public function table(Table $table): Table
     {
-        return StockMovement::query()
-            ->with(['product', 'user'])
-            ->latest('id')
-            ->limit(25)
-            ->get();
+        return $table
+            ->heading('Recent Stock Ledger')
+            ->query(StockMovement::query()->with(['product', 'user']))
+            ->defaultSort('id', 'desc')
+            ->columns([
+                TextColumn::make('created_at')
+                    ->label('When')
+                    ->since()
+                    ->tooltip(fn (StockMovement $record): ?string => $record->created_at?->toDateTimeString())
+                    ->sortable(),
+                TextColumn::make('product.name_en')
+                    ->label('Product')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('reason')
+                    ->label('Reason')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'purchase' => 'success',
+                        'order' => 'info',
+                        'wastage' => 'danger',
+                        default => 'gray',
+                    })
+                    ->sortable(),
+                TextColumn::make('change_kg')
+                    ->label('Delta (kg)')
+                    ->numeric(decimalPlaces: 2)
+                    ->sortable(),
+                TextColumn::make('balance_after')
+                    ->label('Balance (kg)')
+                    ->numeric(decimalPlaces: 2)
+                    ->placeholder('-')
+                    ->sortable(),
+                TextColumn::make('supplier_cost')
+                    ->label('Cost (₹)')
+                    ->money('INR')
+                    ->placeholder('-'),
+                TextColumn::make('note')
+                    ->label('Note')
+                    ->placeholder('-')
+                    ->limit(60)
+                    ->wrap(),
+            ])
+            ->filters([
+                SelectFilter::make('reason')
+                    ->options([
+                        'purchase' => 'Purchase',
+                        'order' => 'Order',
+                        'wastage' => 'Wastage',
+                        'manual_correction' => 'Manual Correction',
+                        'close_day' => 'Close Day',
+                    ]),
+            ])
+            ->emptyStateHeading('No stock movements recorded yet.');
     }
 
     public function submitAdjustment(InventoryService $inventory): void
@@ -103,6 +156,7 @@ class ManageStock extends Page
         $this->quantityKg = '';
         $this->supplierCost = '';
         $this->note = '';
+        $this->resetTable();
 
         Notification::make()
             ->title("Stock updated for {$product->name_en}")

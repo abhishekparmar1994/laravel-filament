@@ -11,6 +11,7 @@ use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -22,15 +23,28 @@ class DeliveryBoysTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('mobile')->searchable(),
+                ImageColumn::make('photo_url')
+                    ->label('')
+                    ->disk('public')
+                    ->circular(),
+                TextColumn::make('name')
+                    ->description(fn (DeliveryBoy $record): string => $record->mobile)
+                    ->searchable(['name', 'mobile'])
+                    ->sortable(),
                 TextColumn::make('vehicle_number')->label('Vehicle')->placeholder('-'),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => $state === 'active' ? 'success' : 'gray')
                     ->sortable(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
-                TextColumn::make('orders_count')->label('Orders')->counts('orders')->sortable(),
+                TextColumn::make('orders_count')->label('Orders')->counts('orders')->badge()->color('info')->sortable(),
+                TextColumn::make('pending_cod')
+                    ->label('Pending COD')
+                    ->state(fn (DeliveryBoy $record): float => (float) $record->cashSettlements()
+                        ->where('status', '!=', 'verified')
+                        ->selectRaw('COALESCE(SUM(cod_collected_amount - submitted_amount), 0) as balance')
+                        ->value('balance'))
+                    ->money('INR'),
                 TextColumn::make('last_login_at')->since()->placeholder('Never'),
             ])
             ->filters([

@@ -39,7 +39,6 @@ class CustomerOrderResource extends JsonResource
             'payment_method' => $this->payment_method,
             'payment_status' => $this->payment_status,
             'subtotal' => (float) $this->subtotal,
-            'coupon_code' => $this->coupon_code,
             'discount_amount' => (float) $this->discount_amount,
             'delivery_fee' => (float) $this->delivery_fee,
             'grand_total' => (float) $this->grand_total,

@@ -89,13 +89,12 @@ Both `POST /api/v1/customer/auth/otp/verify` and `POST /api/v1/driver/auth/login
 - `POST /api/v1/customer/auth/logout` (`customer_jwt`) — Revokes current refresh token & clears cookies
 - `POST /api/v1/customer/auth/logout-all` (`customer_jwt`) — Increments `token_version`, revokes all refresh tokens & clears cookies
 
-### Customer Profile, Addresses, Coupons & Orders (`customer_jwt` + active check + `120/min`)
+### Customer Profile, Addresses & Orders (`customer_jwt` + active check + `120/min`)
 - `GET /api/v1/customer/me` | `PUT /api/v1/customer/me`
 - `POST /api/v1/customer/device-token` — Body: `{ "fcm_token": "..." }`
 - `GET /api/v1/customer/addresses` | `POST /api/v1/customer/addresses`
 - `PUT /api/v1/customer/addresses/{address}` | `DELETE /api/v1/customer/addresses/{address}`
 - `POST /api/v1/customer/addresses/{address}/default`
-- `POST /api/v1/customer/coupons/validate` — Body: `{ "code": "SAVE20", "subtotal": 200 }`
 - `GET /api/v1/customer/orders` | `GET /api/v1/customer/orders/{order}`
 - `POST /api/v1/customer/orders` — Places COD or Online order
 - `POST /api/v1/customer/orders/{order}/verify-payment` — Body: `{ "razorpay_order_id", "razorpay_payment_id", "razorpay_signature" }`

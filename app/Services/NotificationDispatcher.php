@@ -69,7 +69,7 @@ class NotificationDispatcher
         }
 
         $this->record(
-            recipientType: $purpose === 'driver_login' ? 'driver' : 'customer',
+            recipientType: str_starts_with($purpose, 'driver_') ? 'driver' : 'customer',
             recipientId: 0,
             channel: 'sms',
             event: 'otp.sent',

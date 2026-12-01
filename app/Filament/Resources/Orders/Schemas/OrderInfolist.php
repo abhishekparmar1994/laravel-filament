@@ -35,7 +35,6 @@ class OrderInfolist
                         TextEntry::make('payment_method')->badge(),
                         TextEntry::make('payment_status')->badge(),
                         IconEntry::make('cod_collected')->label('COD Collected')->boolean(),
-                        TextEntry::make('coupon_code')->placeholder('None'),
                         TextEntry::make('cancellation_reason')->placeholder('-'),
                     ]),
                 Section::make('Customer & Delivery Address')
@@ -44,7 +43,6 @@ class OrderInfolist
                     ->schema([
                         TextEntry::make('customer.name')->label('Customer'),
                         TextEntry::make('customer.mobile')->label('Mobile'),
-                        TextEntry::make('deliveryArea.name')->label('Delivery Area')->placeholder('-'),
                         TextEntry::make('delivery_address_snapshot')
                             ->label('Address Snapshot')
                             ->formatStateUsing(function (mixed $state): string {

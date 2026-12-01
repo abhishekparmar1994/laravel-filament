@@ -11,8 +11,10 @@ use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CustomersTable
 {
@@ -23,8 +25,8 @@ class CustomersTable
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('mobile')->searchable(),
-                TextColumn::make('area.name')->label('Area')->placeholder('-'),
-                TextColumn::make('orders_count')->label('Orders')->counts('orders')->sortable(),
+                TextColumn::make('orders_count')->label('Orders')->counts('orders')->badge()->color('info')->sortable(),
+                TextColumn::make('orders_sum_grand_total')->label('Lifetime Spend')->sum('orders', 'grand_total')->money('INR')->placeholder('₹0.00')->sortable(),
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => $state === 'active' ? 'success' : 'danger')
@@ -36,6 +38,9 @@ class CustomersTable
                     'active' => 'Active',
                     'blocked' => 'Blocked',
                 ]),
+                Filter::make('repeat_buyers')
+                    ->label('Repeat Buyers (2+ Orders)')
+                    ->query(fn (Builder $query): Builder => $query->has('orders', '>=', 2)),
             ])
             ->recordActions([
                 ViewAction::make(),

@@ -1,577 +1,890 @@
 {
-  "info": {
-    "_postman_id": "8a0dd115-e143-4092-a082-1e73aa9e7206",
-    "name": "Balaji Enterprise API v1",
-    "description": "Complete Postman Collection v2.1 for Balaji Enterprise Vegetable Delivery Platform (Shared Config, Serviceability, Razorpay Webhook, Public Catalogue, Customer App API, and Driver App API). Postman automatically preserves HttpOnly JWT & Refresh cookies returned by login/OTP endpoints.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    { "key": "base_url", "value": "http://localhost" },
-    { "key": "pincode", "value": "380058" },
-    { "key": "customer_mobile", "value": "9876543210" },
-    { "key": "customer_otp", "value": "123456" },
-    { "key": "driver_mobile", "value": "9898989898" },
-    { "key": "driver_password", "value": "Driver@2026" },
-    { "key": "product_id", "value": "1" },
-    { "key": "weight_option_id", "value": "1" },
-    { "key": "delivery_area_id", "value": "1" },
-    { "key": "delivery_slot_id", "value": "1" },
-    { "key": "address_id", "value": "1" },
-    { "key": "order_id", "value": "1" },
-    { "key": "razorpay_order_id", "value": "order_RzpTest001" },
-    { "key": "razorpay_payment_id", "value": "pay_RzpTest001" },
-    { "key": "razorpay_signature", "value": "replace_with_hmac_sha256" },
-    { "key": "razorpay_webhook_signature", "value": "replace_with_webhook_hmac" }
-  ],
-  "item": [
-    {
-      "name": "1. Shared & Webhooks",
-      "item": [
-        {
-          "name": "Get App Config",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/app/config"
-          }
-        },
-        {
-          "name": "Check Pincode Serviceability",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": {
-              "raw": "{{base_url}}/api/v1/serviceability?pincode={{pincode}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "serviceability"],
-              "query": [{ "key": "pincode", "value": "{{pincode}}" }]
-            }
-          }
-        },
-        {
-          "name": "Razorpay Webhook (payment.captured)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Razorpay-Signature", "value": "{{razorpay_webhook_signature}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"event\": \"payment.captured\",\n  \"payload\": {\n    \"payment\": {\n      \"entity\": {\n        \"id\": \"{{razorpay_payment_id}}\",\n        \"order_id\": \"{{razorpay_order_id}}\"\n      }\n    }\n  }\n}"
-            },
-            "url": "{{base_url}}/api/v1/webhooks/razorpay"
-          }
-        }
-      ]
+    "info": {
+        "_postman_id": "8a0dd115-e143-4092-a082-1e73aa9e7206",
+        "name": "Balaji Enterprise API v1",
+        "description": "Complete Postman Collection v2.1 for Balaji Enterprise Vegetable Delivery Platform (Shared Config, Serviceability, Razorpay Webhook, Public Catalogue, Customer App API, and Driver App API). Postman automatically preserves HttpOnly JWT & Refresh cookies returned by login/OTP endpoints.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
-    {
-      "name": "2. Public Catalogue",
-      "item": [
+    "variable": [
         {
-          "name": "List Categories",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/categories"
-          }
+            "key": "base_url",
+            "value": "http://localhost"
         },
         {
-          "name": "List Products",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": {
-              "raw": "{{base_url}}/api/v1/products?category_id=&search=&featured=",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "products"],
-              "query": [
-                { "key": "category_id", "value": "" },
-                { "key": "search", "value": "" },
-                { "key": "featured", "value": "" }
-              ]
-            }
-          }
+            "key": "pincode",
+            "value": "380058"
         },
         {
-          "name": "Get Product Detail",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/products/{{product_id}}"
-          }
+            "key": "customer_mobile",
+            "value": "9876543210"
+        },
+        {
+            "key": "customer_otp",
+            "value": "123456"
+        },
+        {
+            "key": "driver_mobile",
+            "value": "9898989898"
+        },
+        {
+            "key": "driver_password",
+            "value": "Driver@2026"
+        },
+        {
+            "key": "product_id",
+            "value": "1"
+        },
+        {
+            "key": "weight_option_id",
+            "value": "1"
+        },
+        {
+            "key": "address_id",
+            "value": "1"
+        },
+        {
+            "key": "order_id",
+            "value": "1"
+        },
+        {
+            "key": "razorpay_order_id",
+            "value": "order_RzpTest001"
+        },
+        {
+            "key": "razorpay_payment_id",
+            "value": "pay_RzpTest001"
+        },
+        {
+            "key": "razorpay_signature",
+            "value": "replace_with_hmac_sha256"
+        },
+        {
+            "key": "razorpay_webhook_signature",
+            "value": "replace_with_webhook_hmac"
         }
-      ]
-    },
-    {
-      "name": "3. Customer Auth",
-      "item": [
+    ],
+    "item": [
         {
-          "name": "Request Login OTP",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobile\": \"{{customer_mobile}}\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/auth/otp/request"
-          }
+            "name": "1. Shared & Webhooks",
+            "item": [
+                {
+                    "name": "Get App Config",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/app/config"
+                    }
+                },
+                {
+                    "name": "Razorpay Webhook (payment.captured)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Razorpay-Signature",
+                                "value": "{{razorpay_webhook_signature}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"event\": \"payment.captured\",\n  \"payload\": {\n    \"payment\": {\n      \"entity\": {\n        \"id\": \"{{razorpay_payment_id}}\",\n        \"order_id\": \"{{razorpay_order_id}}\"\n      }\n    }\n  }\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/webhooks/razorpay"
+                    }
+                }
+            ]
         },
         {
-          "name": "Verify OTP (Sets HttpOnly Cookies)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobile\": \"{{customer_mobile}}\",\n  \"otp\": \"{{customer_otp}}\",\n  \"name\": \"Ramesh Patel\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/auth/otp/verify"
-          }
+            "name": "2. Public Catalogue",
+            "item": [
+                {
+                    "name": "List Categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/categories"
+                    }
+                },
+                {
+                    "name": "List Products",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products?category_id=&search=&featured=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products"
+                            ],
+                            "query": [
+                                {
+                                    "key": "category_id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "search",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "featured",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Product Detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/products/{{product_id}}"
+                    }
+                }
+            ]
         },
         {
-          "name": "Refresh Customer Token",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/auth/refresh"
-          }
+            "name": "3. Customer Auth",
+            "item": [
+                {
+                    "name": "Request Login OTP",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile\": \"{{customer_mobile}}\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/auth/otp/request"
+                    }
+                },
+                {
+                    "name": "Verify OTP (Sets HttpOnly Cookies)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile\": \"{{customer_mobile}}\",\n  \"otp\": \"{{customer_otp}}\",\n  \"name\": \"Ramesh Patel\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/auth/otp/verify"
+                    }
+                },
+                {
+                    "name": "Refresh Customer Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/auth/refresh"
+                    }
+                },
+                {
+                    "name": "Logout Customer",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/auth/logout"
+                    }
+                },
+                {
+                    "name": "Logout Customer All Devices",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/auth/logout-all"
+                    }
+                }
+            ]
         },
         {
-          "name": "Logout Customer",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/auth/logout"
-          }
+            "name": "4. Customer Profile & Addresses",
+            "item": [
+                {
+                    "name": "Get Customer Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/me"
+                    }
+                },
+                {
+                    "name": "Update Customer Profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Ramesh Patel\",\n  \"email\": \"ramesh@example.com\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/me"
+                    }
+                },
+                {
+                    "name": "Update Customer FCM Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fcm_token\": \"android_customer_fcm_token_example\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/device-token"
+                    }
+                },
+                {
+                    "name": "List Addresses",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/addresses"
+                    }
+                },
+                {
+                    "name": "Create Address",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set('address_id', String(json.data.id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"label\": \"Home\",\n  \"recipient_name\": \"Ramesh Patel\",\n  \"mobile\": \"{{customer_mobile}}\",\n  \"address_line\": \"101 Green Residency\",\n  \"landmark\": \"Near Bopal Cross Road\",\n  \"pincode\": \"{{pincode}}\",\n  \"latitude\": 23.033863,\n  \"longitude\": 72.467306,\n  \"is_default\": true\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/addresses"
+                    }
+                },
+                {
+                    "name": "Update Address",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"label\": \"Office\",\n  \"address_line\": \"505 Corporate Park\",\n  \"pincode\": \"{{pincode}}\",\n  \"is_default\": false\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/addresses/{{address_id}}"
+                    }
+                },
+                {
+                    "name": "Set Default Address",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/addresses/{{address_id}}/default"
+                    }
+                },
+                {
+                    "name": "Delete Address",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/addresses/{{address_id}}"
+                    }
+                }
+            ]
         },
         {
-          "name": "Logout Customer All Devices",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/auth/logout-all"
-          }
+            "name": "5. Customer Orders",
+            "item": [
+                {
+                    "name": "List Customer Orders",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/orders"
+                    }
+                },
+                {
+                    "name": "Place COD Order",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (json && json.data && json.data.id) {",
+                                    "  pm.collectionVariables.set('order_id', String(json.data.id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"items\": [\n    {\n      \"product_id\": {{product_id}},\n      \"weight_option_id\": {{weight_option_id}},\n      \"quantity\": 2\n    }\n  ],\n  \"delivery_date\": \"2026-12-02\",\n  \"fulfillment_type\": \"delivery\",\n  \"payment_method\": \"cod\",\n  \"address_id\": {{address_id}},\n  \"customer_notes\": \"Ring doorbell once\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/orders"
+                    }
+                },
+                {
+                    "name": "Place Razorpay Online Order",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (json && json.data) {",
+                                    "  if (json.data.id) pm.collectionVariables.set('order_id', String(json.data.id));",
+                                    "  if (json.data.razorpay && json.data.razorpay.razorpay_order_id) {",
+                                    "    pm.collectionVariables.set('razorpay_order_id', json.data.razorpay.razorpay_order_id);",
+                                    "  }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"items\": [\n    {\n      \"product_id\": {{product_id}},\n      \"weight_option_id\": {{weight_option_id}},\n      \"quantity\": 1\n    }\n  ],\n  \"delivery_date\": \"2026-12-02\",\n  \"fulfillment_type\": \"delivery\",\n  \"payment_method\": \"online\",\n  \"address_id\": {{address_id}}\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/orders"
+                    }
+                },
+                {
+                    "name": "Get Customer Order Detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/customer/orders/{{order_id}}"
+                    }
+                },
+                {
+                    "name": "Verify Razorpay Checkout Payment",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"razorpay_order_id\": \"{{razorpay_order_id}}\",\n  \"razorpay_payment_id\": \"{{razorpay_payment_id}}\",\n  \"razorpay_signature\": \"{{razorpay_signature}}\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/verify-payment"
+                    }
+                },
+                {
+                    "name": "Cancel Customer Order",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\": \"Changed my mind\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/cancel"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. Driver Auth",
+            "item": [
+                {
+                    "name": "Driver Login (Sets HttpOnly Cookies)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile\": \"{{driver_mobile}}\",\n  \"password\": \"{{driver_password}}\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/auth/login"
+                    }
+                },
+                {
+                    "name": "Forgot Password (Request 4-Digit OTP)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile\": \"{{driver_mobile}}\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/auth/forgot-password"
+                    }
+                },
+                {
+                    "name": "Verify Reset OTP (Returns Reset Token)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile\": \"{{driver_mobile}}\",\n  \"otp\": \"4421\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/auth/verify-reset-otp"
+                    }
+                },
+                {
+                    "name": "Reset Password",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobile\": \"{{driver_mobile}}\",\n  \"reset_token\": \"paste-reset-token-here\",\n  \"password\": \"NewDriver@2026\",\n  \"password_confirmation\": \"NewDriver@2026\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/auth/reset-password"
+                    }
+                },
+                {
+                    "name": "Refresh Driver Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/auth/refresh"
+                    }
+                },
+                {
+                    "name": "Logout Driver",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/auth/logout"
+                    }
+                },
+                {
+                    "name": "Logout Driver All Devices",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/auth/logout-all"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "7. Driver Profile, Orders & COD",
+            "item": [
+                {
+                    "name": "Get Driver Profile & Today Stats",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/me"
+                    }
+                },
+                {
+                    "name": "Update Driver Duty Status",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"active\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/duty-status"
+                    }
+                },
+                {
+                    "name": "Update Driver FCM Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fcm_token\": \"android_driver_fcm_token_example\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/device-token"
+                    }
+                },
+                {
+                    "name": "List Assigned Driver Orders",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/driver/orders?date=all&status=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "driver",
+                                "orders"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "all"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Assigned Order Detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}"
+                    }
+                },
+                {
+                    "name": "Start Delivery",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}/start-delivery"
+                    }
+                },
+                {
+                    "name": "Mark Order Delivered (With COD)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"cod_collected\": true\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}/deliver"
+                    }
+                },
+                {
+                    "name": "Fail Delivery Attempt",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\": \"Customer phone unreachable\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}/fail-delivery"
+                    }
+                },
+                {
+                    "name": "Get COD Settlement Summary",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/driver/cod-summary"
+                    }
+                },
+                {
+                    "name": "Submit Daily COD Cash Settlement",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"date\": \"2026-12-01\",\n  \"submitted_amount\": 500,\n  \"notes\": \"Handed cash to counter\"\n}"
+                        },
+                        "url": "{{base_url}}/api/v1/driver/cod-settlements/submit"
+                    }
+                }
+            ]
         }
-      ]
-    },
-    {
-      "name": "4. Customer Profile & Addresses",
-      "item": [
-        {
-          "name": "Get Customer Profile",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/me"
-          }
-        },
-        {
-          "name": "Update Customer Profile",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Ramesh Patel\",\n  \"email\": \"ramesh@example.com\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/me"
-          }
-        },
-        {
-          "name": "Update Customer FCM Token",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"fcm_token\": \"android_customer_fcm_token_example\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/device-token"
-          }
-        },
-        {
-          "name": "List Addresses",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/addresses"
-          }
-        },
-        {
-          "name": "Create Address",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.data && json.data.id) {",
-                  "  pm.collectionVariables.set('address_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"label\": \"Home\",\n  \"recipient_name\": \"Ramesh Patel\",\n  \"mobile\": \"{{customer_mobile}}\",\n  \"address_line\": \"101 Green Residency\",\n  \"landmark\": \"Near Bopal Cross Road\",\n  \"area_id\": {{delivery_area_id}},\n  \"pincode\": \"{{pincode}}\",\n  \"latitude\": 23.033863,\n  \"longitude\": 72.467306,\n  \"is_default\": true\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/addresses"
-          }
-        },
-        {
-          "name": "Update Address",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"label\": \"Office\",\n  \"address_line\": \"505 Corporate Park\",\n  \"pincode\": \"{{pincode}}\",\n  \"is_default\": false\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/addresses/{{address_id}}"
-          }
-        },
-        {
-          "name": "Set Default Address",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/addresses/{{address_id}}/default"
-          }
-        },
-        {
-          "name": "Delete Address",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/addresses/{{address_id}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Customer Coupons & Orders",
-      "item": [
-        {
-          "name": "Validate Coupon",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"SAVE20\",\n  \"subtotal\": 200\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/coupons/validate"
-          }
-        },
-        {
-          "name": "List Customer Orders",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/orders"
-          }
-        },
-        {
-          "name": "Place COD Order",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.data && json.data.id) {",
-                  "  pm.collectionVariables.set('order_id', String(json.data.id));",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": {{product_id}},\n      \"weight_option_id\": {{weight_option_id}},\n      \"quantity\": 2\n    }\n  ],\n  \"delivery_date\": \"2026-12-02\",\n  \"delivery_slot_id\": {{delivery_slot_id}},\n  \"fulfillment_type\": \"delivery\",\n  \"payment_method\": \"cod\",\n  \"address_id\": {{address_id}},\n  \"coupon_code\": null,\n  \"customer_notes\": \"Ring doorbell once\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/orders"
-          }
-        },
-        {
-          "name": "Place Razorpay Online Order",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json && json.data) {",
-                  "  if (json.data.id) pm.collectionVariables.set('order_id', String(json.data.id));",
-                  "  if (json.data.razorpay && json.data.razorpay.razorpay_order_id) {",
-                  "    pm.collectionVariables.set('razorpay_order_id', json.data.razorpay.razorpay_order_id);",
-                  "  }",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": {{product_id}},\n      \"weight_option_id\": {{weight_option_id}},\n      \"quantity\": 1\n    }\n  ],\n  \"delivery_date\": \"2026-12-02\",\n  \"delivery_slot_id\": {{delivery_slot_id}},\n  \"fulfillment_type\": \"delivery\",\n  \"payment_method\": \"online\",\n  \"address_id\": {{address_id}}\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/orders"
-          }
-        },
-        {
-          "name": "Get Customer Order Detail",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/customer/orders/{{order_id}}"
-          }
-        },
-        {
-          "name": "Verify Razorpay Checkout Payment",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"razorpay_order_id\": \"{{razorpay_order_id}}\",\n  \"razorpay_payment_id\": \"{{razorpay_payment_id}}\",\n  \"razorpay_signature\": \"{{razorpay_signature}}\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/verify-payment"
-          }
-        },
-        {
-          "name": "Cancel Customer Order",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Changed my mind\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/customer/orders/{{order_id}}/cancel"
-          }
-        }
-      ]
-    },
-    {
-      "name": "6. Driver Auth",
-      "item": [
-        {
-          "name": "Driver Login (Sets HttpOnly Cookies)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobile\": \"{{driver_mobile}}\",\n  \"password\": \"{{driver_password}}\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/driver/auth/login"
-          }
-        },
-        {
-          "name": "Refresh Driver Token",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/auth/refresh"
-          }
-        },
-        {
-          "name": "Logout Driver",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/auth/logout"
-          }
-        },
-        {
-          "name": "Logout Driver All Devices",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/auth/logout-all"
-          }
-        }
-      ]
-    },
-    {
-      "name": "7. Driver Profile, Orders & COD",
-      "item": [
-        {
-          "name": "Get Driver Profile & Today Stats",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/me"
-          }
-        },
-        {
-          "name": "Update Driver Duty Status",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"active\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/driver/duty-status"
-          }
-        },
-        {
-          "name": "Update Driver FCM Token",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"fcm_token\": \"android_driver_fcm_token_example\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/driver/device-token"
-          }
-        },
-        {
-          "name": "List Assigned Driver Orders",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": {
-              "raw": "{{base_url}}/api/v1/driver/orders?date=all&status=",
-              "host": ["{{base_url}}"],
-              "path": ["api", "v1", "driver", "orders"],
-              "query": [
-                { "key": "date", "value": "all" },
-                { "key": "status", "value": "" }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Get Assigned Order Detail",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}"
-          }
-        },
-        {
-          "name": "Start Delivery",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}/start-delivery"
-          }
-        },
-        {
-          "name": "Mark Order Delivered (With COD)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"cod_collected\": true\n}"
-            },
-            "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}/deliver"
-          }
-        },
-        {
-          "name": "Fail Delivery Attempt",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"reason\": \"Customer phone unreachable\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/driver/orders/{{order_id}}/fail-delivery"
-          }
-        },
-        {
-          "name": "Get COD Settlement Summary",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{base_url}}/api/v1/driver/cod-summary"
-          }
-        },
-        {
-          "name": "Submit Daily COD Cash Settlement",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"date\": \"2026-12-01\",\n  \"submitted_amount\": 500,\n  \"notes\": \"Handed cash to counter\"\n}"
-            },
-            "url": "{{base_url}}/api/v1/driver/cod-settlements/submit"
-          }
-        }
-      ]
-    }
-  ]
+    ]
 }
