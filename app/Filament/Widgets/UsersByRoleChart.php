@@ -5,11 +5,17 @@ namespace App\Filament\Widgets;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\DashboardCache;
+use App\Support\RoleHierarchy;
 use Filament\Widgets\ChartWidget;
 
 class UsersByRoleChart extends ChartWidget
 {
     protected static ?int $sort = 3;
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
 
     public function getHeading(): ?string
     {

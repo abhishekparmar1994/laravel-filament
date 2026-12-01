@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
+use App\Support\RoleHierarchy;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -18,7 +19,8 @@ class LatestUsersTable extends TableWidget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('viewAny', User::class) ?? false;
+        return (auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false)
+            && (auth()->user()?->can('viewAny', User::class) ?? false);
     }
 
     public function table(Table $table): Table

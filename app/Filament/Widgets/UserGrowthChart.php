@@ -4,12 +4,18 @@ namespace App\Filament\Widgets;
 
 use App\Models\User;
 use App\Support\DashboardCache;
+use App\Support\RoleHierarchy;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Carbon;
 
 class UserGrowthChart extends ChartWidget
 {
     protected static ?int $sort = 2;
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
 
     public function getHeading(): ?string
     {

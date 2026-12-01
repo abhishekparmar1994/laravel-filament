@@ -9,6 +9,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\DashboardCache;
+use App\Support\RoleHierarchy;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -18,6 +19,11 @@ class SystemStatsOverview extends StatsOverviewWidget
     protected static ?int $sort = 1;
 
     protected static ?bool $isLazyLoaded = false;
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasRole(RoleHierarchy::ROLE_SUPER_ADMIN) ?? false;
+    }
 
     /**
      * @return array<int, Stat>
